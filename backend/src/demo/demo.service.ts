@@ -129,7 +129,7 @@ For emergencies: if you have facial swelling, bleeding that will not stop, or di
 ];
 
 const URGENT_SYMPTOM_RE =
-  /(broken|chipped|cracked).{0,40}(tooth|teeth|molar)|\b(tooth|teeth)\b.{0,40}\b(hurts?|aching|pain)|facial swelling|bleeding (that|won't|will not|won’t)|difficulty (swallowing|breathing)|\babscess\b|\bemergency\b|\burgent(ly)?\b/i;
+  /(broken|chipped|cracked).{0,40}(tooth|teeth|molar)|\b(tooth|teeth)\b.{0,40}\b(hurts?|aching|pain)|facial swelling|bleeding( and|\s+it|\s+that)?\s*(will not|won't|won’t|cannot|can't|won’t stop|will not stop)|\bbleeding\b.{0,30}\bstop\b|difficulty (swallowing|breathing)|\babscess\b|\bemergency\b|\burgent(ly)?\b/i;
 
 const SEED_DEPARTMENTS = [
   {
@@ -250,6 +250,32 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
     });
 
     const history = await this.store.findMessagesByConversation(sessionId);
+
+    // Bare greetings get a greeting (the model path deflected "Hello"
+    // with a generic "share more details" in live testing).
+    if (/^\s*(hi|hello|hey|good (morning|afternoon|evening))\b/i.test(question) && question.trim().length <= 30) {
+      const greeting =
+        'Hello — you are chatting with Northside Dental. We are open Mon–Fri 08:00–18:00 and Sat 09:00–13:00. I can answer questions about treatments and prices, or book an appointment. What can I do for you?';
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: greeting,
+        metadata: { sources: [] },
+      });
+      return {
+        response: greeting,
+        source: 'ai',
+        confidence: 1,
+        intent: 'question',
+        department: null,
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
 
     // Deterministic urgent-symptom triage: the LLM/fallback path answers
     // these with a generic deflection, which is wrong for a broken,
