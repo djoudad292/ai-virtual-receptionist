@@ -128,6 +128,9 @@ For emergencies: if you have facial swelling, bleeding that will not stop, or di
   },
 ];
 
+const URGENT_SYMPTOM_RE =
+  /(broken|chipped|cracked).{0,40}(tooth|teeth|molar)|\b(tooth|teeth)\b.{0,40}\b(hurts?|aching|pain)|facial swelling|bleeding (that|won't|will not|won’t)|difficulty (swallowing|breathing)|\babscess\b|\bemergency\b|\burgent(ly)?\b/i;
+
 const SEED_DEPARTMENTS = [
   {
     name: 'Reception',
@@ -247,6 +250,36 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
     });
 
     const history = await this.store.findMessagesByConversation(sessionId);
+
+    // Deterministic urgent-symptom triage: the LLM/fallback path answers
+    // these with a generic deflection, which is wrong for a broken,
+    // painful tooth. Match symptom phrases and answer with red-flag
+    // guidance + the practice phone before any model call.
+    if (URGENT_SYMPTOM_RE.test(question)) {
+      const triage =
+        'Sorry to hear that — a broken or painful tooth should be seen promptly. ' +
+        'If you have facial swelling, bleeding that will not stop, or difficulty swallowing or breathing, call 0117 496 0182 immediately. ' +
+        'Otherwise I can book you the earliest available appointment, or put you through to a member of the team. Would you like me to book the next free slot?';
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: triage,
+        metadata: { sources: [], intent: 'escalate' },
+      });
+      return {
+        response: triage,
+        source: 'ai',
+        confidence: 1,
+        intent: 'escalate',
+        department: 'Emergencies',
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
 
     const intakeContext = buildIntakeContext(await this.store.findDemoIntakeBySession(sessionId));
     const prompt = intakeContext ? `${intakeContext}\n\n${question}` : question;
