@@ -277,6 +277,93 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
       };
     }
 
+    // French basics: the English retrieval path deflects French questions.
+    // Answer the common ones (hours, prices, booking) in French directly.
+    if (/\b(bonjour|bonsoir|horaires|prix|combien|coute|coûte|rendez-vous|rdv|ouvert|dentiste)\b/i.test(question)) {
+      const fr = /\b(horaires|ouvert|quand)\b/i.test(question)
+        ? 'Nous sommes ouverts du lundi au vendredi de 08:00 à 18:00, et le samedi de 09:00 à 13:00. Nous sommes fermés le dimanche et les jours fériés. Les visites sans rendez-vous sont acceptées (attente d\u2019environ 20 minutes).'
+        : /\b(prix|combien|coute|coûte)\b/i.test(question)
+          ? 'Nos tarifs : contrôle et nettoyage £60, soin (obturation) à partir de £120, blanchiment £180, première consultation gratuite. Paiement en mensualités sur 12 mois sans intérêts possible.'
+          : /\b(rendez-vous|rdv)\b/i.test(question)
+            ? 'Je peux prendre rendez-vous pour vous. Dites-moi “je veux un rendez-vous” et choisissez un créneau libre, ou appelez-nous au 0117 496 0182.'
+            : 'Bonjour — bienvenue chez Northside Dental. Je peux vous renseigner sur nos horaires et tarifs, ou prendre rendez-vous. Que puis-je faire pour vous ?';
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: fr,
+        metadata: { sources: [] },
+      });
+      return {
+        response: fr,
+        source: 'ai',
+        confidence: 1,
+        intent: /\b(rendez-vous|rdv)\b/i.test(question) ? 'appointment' : 'question',
+        department: null,
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
+
+    // Cancel / reschedule: actually cancel this session's appointment
+    // (previously these returned a generic info chunk with no action).
+    if (/\b(cancel|cancellation|annuler|annulation|reschedule|rebook|move my appointment|reporter|déplacer|deplacer)\b/i.test(question)) {
+      const isReschedule = /\b(reschedule|rebook|move|reporter|déplacer|deplacer)\b/i.test(question);
+      const fr = /\b(annuler|annulation|reporter|déplacer|deplacer)\b/i.test(question);
+      const now = new Date();
+      const upcoming = await this.store.findAppointmentsBetween(
+        DEMO_COMPANY_ID,
+        now.toISOString(),
+        new Date(now.getTime() + 14 * 24 * 3600_000).toISOString(),
+      );
+      const mine = upcoming.filter((a: any) => a.conversationId === sessionId);
+      let reply: string;
+      if (mine.length) {
+        for (const appt of mine) {
+          await this.store.updateAppointment(appt.id, { status: 'cancelled' });
+        }
+        const conv = await this.store.findConversationById(sessionId);
+        if (conv) {
+          await this.store.updateConversation(sessionId, {
+            metadata: { ...(conv.metadata || {}), appointmentBooked: false },
+          });
+        }
+        const when = mine[0].startTime ? describeInstant(mine[0].startTime as any) : null;
+        const whenText = when ? `${when.dayLabel ?? ''} ${when.time ?? ''}`.trim() : 'your upcoming appointment';
+        reply = fr
+          ? `C\u2019est fait — votre rendez-vous (${whenText}) est annulé. Dites-moi “rendez-vous” pour en choisir un nouveau.`
+          : isReschedule
+            ? `Done — I cancelled your appointment (${whenText}). Type "book an appointment" and pick a new slot whenever you're ready.`
+            : `Done — your appointment (${whenText}) is cancelled. Type "book an appointment" if you'd like to rebook.`;
+      } else {
+        reply = fr
+          ? 'Je ne vois pas de rendez-vous pour cette session. Pour annuler, appelez-nous au 0117 496 0182.'
+          : 'I don\u2019t see an appointment booked in this session to cancel. If you booked by phone, call us on 0117 496 0182 and we\u2019ll cancel it right away.';
+      }
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: reply,
+        metadata: { sources: [] },
+      });
+      return {
+        response: reply,
+        source: 'ai',
+        confidence: 1,
+        intent: 'appointment',
+        department: null,
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
+
     // Deterministic urgent-symptom triage: the LLM/fallback path answers
     // these with a generic deflection, which is wrong for a broken,
     // painful tooth. Match symptom phrases and answer with red-flag
