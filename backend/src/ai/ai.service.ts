@@ -1471,9 +1471,17 @@ Reply with ONLY a single valid JSON object (no markdown, no extra text) in EXACT
 
   private fallbackReply(context: string): string {
     if (context) {
-      const firstLine = context.split('\n').find((l) => l.trim());
-      return firstLine
-        ? `Based on our information: ${firstLine.slice(0, 280)}`
+      // Context chunks are prefixed with a "[Document Title]" header line
+      // (see ragSearch); skip those so the reply shows document content,
+      // not just the citation title.
+      const excerpt = context
+        .split('\n')
+        .filter((l) => l.trim() && !/^\[[^\]]+\]\s*$/.test(l.trim()))
+        .join(' ')
+        .trim()
+        .slice(0, 280);
+      return excerpt
+        ? `Based on our information: ${excerpt}`
         : "I've noted your question. Could you give me a little more detail so I can help you best?";
     }
     return "I'd be happy to help with that! Could you share a few more details about what you're looking for?";
