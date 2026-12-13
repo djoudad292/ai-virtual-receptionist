@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import { DemoService, buildIntakeContext } from './demo.service';
+import { DemoService, buildIntakeContext, DEMO_STAFF_EMAIL, DEMO_STAFF_PASSWORD } from './demo.service';
 import { DemoController } from './demo.controller';
 import { StoreService } from '../common/store.service';
 import { KnowledgeBaseService } from '../knowledge-base/knowledge-base.service';
@@ -165,6 +165,10 @@ describe('DemoService', () => {
           Promise.resolve({ ...data, id: 'dept-1', createdAt: new Date() }),
         ),
       purgeExpiredDocuments: jest.fn().mockResolvedValue(0),
+      findUserByEmail: jest.fn().mockResolvedValue({ id: 'staff-1', email: 'staff@northside.demo' }),
+      createUser: jest
+        .fn()
+        .mockImplementation((data) => Promise.resolve({ ...data, createdAt: new Date() })),
       findDemoIntakeBySession: jest.fn().mockResolvedValue(null),
       findConversationById: jest.fn().mockResolvedValue(null),
       createConversation: jest
@@ -412,6 +416,22 @@ describe('DemoService', () => {
     expect(store.createCompany).not.toHaveBeenCalled();
     expect(kbService.createDocument).not.toHaveBeenCalled();
     expect(store.createDepartment).not.toHaveBeenCalled();
+    expect(store.createUser).not.toHaveBeenCalled();
+  });
+
+  it('seed creates the demo staff user with a hashed password when missing', async () => {
+    store.findUserByEmail.mockResolvedValue(null);
+
+    await demoService.seed();
+
+    expect(store.createUser).toHaveBeenCalledTimes(1);
+    const arg = (store.createUser as jest.Mock).mock.calls[0][0];
+    expect(arg.email).toBe(DEMO_STAFF_EMAIL);
+    expect(arg.companyId).toBe('demo-try');
+    expect(arg.role).toBe('COMPANY_ADMIN');
+    // bcrypt hash, never the plaintext demo password
+    expect(arg.password).not.toBe(DEMO_STAFF_PASSWORD);
+    expect(arg.password.length).toBeGreaterThan(20);
   });
 
   it('purge is invoked on ask, upload, and documents', async () => {
