@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import { DemoService, buildIntakeContext, DEMO_STAFF_EMAIL, DEMO_STAFF_PASSWORD } from './demo.service';
+import { DemoService, buildIntakeContext, DEMO_STAFF_EMAIL, DEMO_STAFF_PASSWORD, DEMO_STAFF_ALIASES } from './demo.service';
 import { DemoController } from './demo.controller';
 import { StoreService } from '../common/store.service';
 import { KnowledgeBaseService } from '../knowledge-base/knowledge-base.service';
@@ -424,7 +424,7 @@ describe('DemoService', () => {
 
     await demoService.seed();
 
-    expect(store.createUser).toHaveBeenCalledTimes(1);
+    expect(store.createUser).toHaveBeenCalledTimes(1 + DEMO_STAFF_ALIASES.length);
     const arg = (store.createUser as jest.Mock).mock.calls[0][0];
     expect(arg.email).toBe(DEMO_STAFF_EMAIL);
     expect(arg.companyId).toBe('demo-try');

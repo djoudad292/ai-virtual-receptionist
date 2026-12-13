@@ -27,8 +27,10 @@ export const DEMO_COMPANY_ID = 'demo-try';
  *  account — chat and booking are fully open. These credentials are shown
  *  on the login page because this deployment is a public demo sandbox with
  *  sample data only. */
-export const DEMO_STAFF_EMAIL = 'staff@northside.demo';
-export const DEMO_STAFF_PASSWORD = 'northside-demo';
+export const DEMO_STAFF_EMAIL = 'admin@gmail.com';
+export const DEMO_STAFF_PASSWORD = 'admin';
+/** Same demo admin, second easy address. */
+export const DEMO_STAFF_ALIASES = ['admin@djaouad.is-a.dev'];
 export const UPLOAD_TTL_MS = 12 * 60 * 60 * 1000;
 const PURGE_INTERVAL_MS = 10 * 60 * 1000;
 const INTAKE_CONTEXT_MAX_LEN = 600;
@@ -210,19 +212,22 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
-    // Demo staff account so the practice team can sign in and see the
-    // bookings/conversations visitors create. Idempotent: created once.
-    const staffUser = await this.store.findUserByEmail(DEMO_STAFF_EMAIL);
-    if (!staffUser) {
-      await this.store.createUser({
-        id: crypto.randomUUID(),
-        email: DEMO_STAFF_EMAIL,
-        password: await bcrypt.hash(DEMO_STAFF_PASSWORD, 10),
-        name: 'Northside Reception (Demo Staff)',
-        role: 'COMPANY_ADMIN',
-        companyId: DEMO_COMPANY_ID,
-      });
-      this.logger.log('Demo staff user seeded');
+    // Demo admin account(s) so the practice team can sign in and see the
+    // bookings/conversations visitors create. Dashboard is admin-only;
+    // clients/visitors never sign in. Idempotent: created once each.
+    for (const email of [DEMO_STAFF_EMAIL, ...DEMO_STAFF_ALIASES]) {
+      const staffUser = await this.store.findUserByEmail(email);
+      if (!staffUser) {
+        await this.store.createUser({
+          id: crypto.randomUUID(),
+          email,
+          password: await bcrypt.hash(DEMO_STAFF_PASSWORD, 10),
+          name: 'Admin (Demo)',
+          role: 'COMPANY_ADMIN',
+          companyId: DEMO_COMPANY_ID,
+        });
+        this.logger.log(`Demo admin user seeded: ${email}`);
+      }
     }
 
     const docs = await this.store.findDocumentsByCompany(DEMO_COMPANY_ID);

@@ -93,13 +93,13 @@ export default function LoginPage() {
             chat and booking flow above are fully open. Keep credentials in
             sync with DEMO_STAFF_* in backend/src/demo/demo.service.ts. */}
         <div className="mt-6 rounded-lg border border-border p-3 text-center text-xs leading-relaxed">
-          <p className="font-medium text-fg">Practice staff? Sign in to see bookings</p>
+          <p className="font-medium text-fg">Admin only — sign in to see the dashboard</p>
           <p className="mt-1 text-fg-muted">
-            Email: <span className="text-fg-secondary">staff@northside.demo</span>
+            Email: <span className="text-fg-secondary">admin@gmail.com</span>
             <br />
-            Password: <span className="text-fg-secondary">northside-demo</span>
+            Password: <span className="text-fg-secondary">admin</span>
           </p>
-          <p className="mt-1 text-fg-muted">Clients never need an account — only the practice team signs in here.</p>
+          <p className="mt-1 text-fg-muted">Clients never sign in — only the admin signs in here. Visitors just chat and book.</p>
         </div>
 
         <DemoSignpost />
