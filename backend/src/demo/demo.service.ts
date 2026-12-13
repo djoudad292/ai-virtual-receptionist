@@ -644,9 +644,16 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
     }
 
     const { items } = await this.store.findAppointmentsByCompany(DEMO_COMPANY_ID, 1, 20);
-    const appointments = sessionId
+    const mine = sessionId
       ? items.filter((a: { conversationId?: string | null }) => a.conversationId === sessionId)
       : items;
+    // Cancel sets status='cancelled' (rows are kept for the practice
+    // dashboard), but the visitor's "This session" list must not keep
+    // showing a booking the receptionist just cancelled.
+    const appointments = mine.filter((a: { status?: string | null }) => {
+      const s = String(a.status ?? '').toLowerCase();
+      return s !== 'cancelled' && s !== 'canceled';
+    });
     return { appointments };
   }
 
