@@ -323,7 +323,9 @@ describe('DemoService', () => {
       sources: [{ chunkText: longText, similarity: 0.9 }],
     });
 
-    const result = await demoService.ask(VALID_SESSION, 'hello');
+    // A non-greeting question: bare greetings are answered by the demo
+    // greeting guard (sources: []), never reaching the AI/truncation path.
+    const result = await demoService.ask(VALID_SESSION, 'What treatments do you offer?');
     expect(result.sources[0].chunkText).toHaveLength(400);
   });
 
