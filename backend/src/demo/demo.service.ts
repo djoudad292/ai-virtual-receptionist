@@ -279,10 +279,10 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
 
     // French basics: the English retrieval path deflects French questions.
     // Answer the common ones (hours, prices, booking) in French directly.
-    if (/\b(bonjour|bonsoir|horaires|prix|combien|coute|coûte|rendez-vous|rdv|ouvert|dentiste)\b/i.test(question)) {
+    if (/\b(bonjour|bonsoir|horaires|prix|tarifs?|combien|coute|coûte|rendez-vous|rdv|ouvert|dentiste)\b/i.test(question) && !/\bannuler\b/i.test(question)) {
       const fr = /\b(horaires|ouvert|quand)\b/i.test(question)
         ? 'Nous sommes ouverts du lundi au vendredi de 08:00 à 18:00, et le samedi de 09:00 à 13:00. Nous sommes fermés le dimanche et les jours fériés. Les visites sans rendez-vous sont acceptées (attente d\u2019environ 20 minutes).'
-        : /\b(prix|combien|coute|coûte)\b/i.test(question)
+        : /\b(prix|tarifs?|combien|coute|coûte)\b/i.test(question)
           ? 'Nos tarifs : contrôle et nettoyage £60, soin (obturation) à partir de £120, blanchiment £180, première consultation gratuite. Paiement en mensualités sur 12 mois sans intérêts possible.'
           : /\b(rendez-vous|rdv)\b/i.test(question)
             ? 'Je peux prendre rendez-vous pour vous. Dites-moi “je veux un rendez-vous” et choisissez un créneau libre, ou appelez-nous au 0117 496 0182.'
