@@ -20,6 +20,39 @@ export async function warmUpBackend(maxAttempts = 40, delayMs = 2000) {
   return false
 }
 
+// Access tokens live 15 minutes. Without this, an admin session silently
+// dies (every fetch 401s, dashboard shows zeros) while the UI still looks
+// signed in. Single-flight: parallel polls share one refresh round trip.
+let refreshInFlight: Promise<boolean> | null = null
+
+async function refreshAccessToken(): Promise<boolean> {
+  const stored = typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null
+  if (!stored) return false
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const res = await fetch(`${API_URL}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: stored }),
+        })
+        if (!res.ok) return false
+        const data = await res.json().catch(() => ({}))
+        const newToken = data.token || data.accessToken
+        if (!newToken) return false
+        localStorage.setItem('token', newToken)
+        if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken)
+        return true
+      } catch {
+        return false
+      } finally {
+        refreshInFlight = null
+      }
+    })()
+  }
+  return refreshInFlight
+}
+
 export async function apiFetch(path: string, options?: RequestInit, { retries = 2, retryDelayMs = 2500 } = {}) {
   let lastError: unknown
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -27,8 +60,15 @@ export async function apiFetch(path: string, options?: RequestInit, { retries = 
       return await rawFetch(path, options)
     } catch (err) {
       lastError = err
-      const isAuth = err instanceof Error && (err.message.includes('401') || err.message.includes('Unauthorized'))
-      if (isAuth) throw err // don't retry auth failures
+      const status = (err as any)?.status
+      const isAuth = status === 401 || (err instanceof Error && (err.message.includes('401') || err.message.includes('Unauthorized')))
+      if (isAuth) {
+        const isAuthPath = path.startsWith('/auth/login') || path.startsWith('/auth/register') || path.startsWith('/auth/refresh')
+        if (!isAuthPath && (await refreshAccessToken())) {
+          return await rawFetch(path, options)
+        }
+        throw err // refresh unavailable/failed: surface the auth failure
+      }
       if (attempt < retries) await sleep(retryDelayMs)
     }
   }

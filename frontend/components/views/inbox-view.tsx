@@ -417,6 +417,19 @@ export default function InboxView() {
     return () => clearInterval(timer)
   }, [restMode, selectedConv])
 
+  // REST mode (serverless hosts have no WebSockets): also poll the
+  // conversation LIST, so a brand-new client session appears here without
+  // a manual refresh. The thread poll above only covers the selected one.
+  useEffect(() => {
+    if (!restMode) return
+    const timer = setInterval(() => {
+      apiFetch('/conversations')
+        .then((data) => setConversations(paginate<Conversation>(data).items))
+        .catch(() => {})
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [restMode])
+
   const sendMessage = async () => {
     if (!input.trim() || !selectedConv) return
     const content = input.trim()

@@ -45,8 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     })
-    const { token: newToken, user: newUser } = data
+    const { token: newToken, refreshToken, user: newUser } = data
     localStorage.setItem('token', newToken)
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken)
     localStorage.setItem('user', JSON.stringify(newUser))
     setToken(newToken)
     setUser(newUser)
@@ -57,8 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ name, email, password, companyName }),
     })
-    const { token: newToken, user: newUser } = data
+    const { token: newToken, refreshToken, user: newUser } = data
     localStorage.setItem('token', newToken)
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken)
     localStorage.setItem('user', JSON.stringify(newUser))
     setToken(newToken)
     setUser(newUser)
@@ -70,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       apiFetch('/auth/logout', { method: 'POST' }).catch(() => {})
     }
     localStorage.removeItem('token')
+    localStorage.removeItem('refreshToken')
     localStorage.removeItem('user')
     setToken(null)
     setUser(null)
