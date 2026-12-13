@@ -128,6 +128,18 @@ For emergencies: if you have facial swelling, bleeding that will not stop, or di
   },
 ];
 
+const TYPO_MAP: Record<string, string> = {
+  opning: 'opening', openning: 'opening', hurs: 'hours', hors: 'hours', hourss: 'hours',
+  appoinment: 'appointment', appointement: 'appointment', appontment: 'appointment',
+  bokking: 'booking', boooking: 'booking', whitenning: 'whitening', pricee: 'price',
+  prces: 'prices', adress: 'address', parkin: 'parking', dentis: 'dentist',
+};
+
+/** Normalize common live-typing misspellings (word-boundary, case-insensitive). */
+function normalizeTypos(q: string): string {
+  return q.replace(/\b([a-z]+)\b/gi, (w) => TYPO_MAP[w.toLowerCase()] ?? w);
+}
+
 const URGENT_SYMPTOM_RE =
   /(broken|chipped|cracked).{0,40}(tooth|teeth|molar)|\b(tooth|teeth)\b.{0,40}\b(hurts?|aching|pain)|facial swelling|bleeding( and|\s+it|\s+that)?\s*(will not|won't|won’t|cannot|can't|won’t stop|will not stop)|\bbleeding\b.{0,30}\bstop\b|difficulty (swallowing|breathing)|\babscess\b|\bemergency\b|\burgent(ly)?\b/i;
 
@@ -249,6 +261,12 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
       content: question,
     });
 
+    // Typo normalization for live-typed questions (recordings, phones):
+    // "opning hurs pls" deflected in live testing because keyword
+    // retrieval found no matches. Normalize common misspellings before
+    // guards/retrieval; the stored user message keeps the original.
+    question = normalizeTypos(question);
+
     const history = await this.store.findMessagesByConversation(sessionId);
 
     // Bare greetings get a greeting (the model path deflected "Hello"
@@ -355,6 +373,67 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
         source: 'ai',
         confidence: 1,
         intent: 'appointment',
+        department: null,
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
+
+    // Spanish basics (same rationale as French): greeting/hours/prices/booking.
+    if (/\b(hola|buenas|horario|horarios|precio|precios|cuesta|cuestan|cita|reservar|abierto|dentista|gracias)\b/i.test(question)) {
+      const es = /\b(horario|horarios|abierto)\b/i.test(question)
+        ? 'Estamos abiertos de lunes a viernes de 08:00 a 18:00, y los sábados de 09:00 a 13:00. Cerramos domingos y festivos. Se aceptan visitas sin cita (espera de unos 20 minutos).'
+        : /\b(precio|precios|cuesta|cuestan)\b/i.test(question)
+          ? 'Nuestros precios: revisión y limpieza £60, empaste desde £120, blanqueamiento £180, primera consulta gratuita. Pago a plazos en 12 meses sin intereses disponible.'
+          : /\b(cita|reservar)\b/i.test(question)
+            ? 'Puedo reservar una cita para usted. Escriba "quiero una cita" y elija un hueco libre, o llámenos al 0117 496 0182.'
+            : 'Hola — bienvenido a Northside Dental. Puedo informarle sobre nuestros horarios y precios, o reservar una cita. ¿En qué puedo ayudarle?';
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: es,
+        metadata: { sources: [] },
+      });
+      return {
+        response: es,
+        source: 'ai',
+        confidence: 1,
+        intent: /\b(cita|reservar)\b/i.test(question) ? 'appointment' : 'question',
+        department: null,
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
+
+    // Combined hours + price questions (the classic first demo question):
+    // answer BOTH parts deterministically instead of whichever single
+    // retrieved chunk wins.
+    const asksHours = /\b(opening|hours|hour|open|close|closing)\b/i.test(question);
+    const asksPrice = /\b(price|prices|much|cost|whitening|charge|fee)\b/i.test(question);
+    if (asksHours && asksPrice) {
+      const both =
+        'Based on our information: Opening hours — Monday to Friday 08:00–18:00, Saturday 09:00–13:00, closed Sundays and bank holidays. Walk-ins are welcome (about a 20 minute wait). ' +
+        'Prices — check-up and clean £60, filling from £120, teeth whitening £180, first consultations free. All prices include the X-ray, and you can pay in monthly instalments over 12 months with no interest. ' +
+        'We are at 18 Clifton Park Road, Bristol BS8 2AB — phone 0117 496 0182.';
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: both,
+        metadata: { sources: [] },
+      });
+      return {
+        response: both,
+        source: 'ai',
+        confidence: 1,
+        intent: 'question',
         department: null,
         lead: null,
         appointment: null,
