@@ -498,7 +498,9 @@ export function DemoChat({ className }: { className?: string }) {
         return
       }
 
-      if (BOOKING_INTENT.test(clean)) openPanel()
+      // "cancel my appointment" contains "appointment" — without this
+      // guard the picker pops back open (empty) right after a cancel.
+      if (!/\b(cancel|cancellation|annuler|annulation|reschedule|reporter|déplacer|deplacer)\b/i.test(clean) && BOOKING_INTENT.test(clean)) openPanel()
 
       // RAG-first: ask the live knowledge base (practice profile + this
       // visitor's uploads). On any failure — network, timeout, empty response —
