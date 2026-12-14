@@ -112,9 +112,11 @@ export class AIService {
     // matches the pgvector column and the free tier. Key from
     // EMBEDDING_API_KEY / GOOGLE_API_KEY / GEMINI_API_KEY.
     const geminiKey = process.env.EMBEDDING_API_KEY || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
-    if (embeddingModel().startsWith('gemini-') && geminiKey) {
+    const geminiModel = embeddingModel().startsWith('gemini-') ? embeddingModel() : 'gemini-embedding-001';
+    const useGemini = !!geminiKey && (embeddingModel().startsWith('gemini-') || !process.env.OPENAI_API_KEY);
+    if (useGemini && geminiKey) {
       try {
-        const embedding = await this.withTimeout(this.embedGemini(text, geminiKey), 15000);
+        const embedding = await this.withTimeout(this.embedGemini(text, geminiKey, geminiModel), 15000);
         if (embedding?.length === EMBEDDING_DIM) {
           this.embeddings.recordVectorSuccess();
           return embedding;
@@ -202,11 +204,11 @@ export class AIService {
     );
   }
 
-  private async embedGemini(text: string, apiKey: string): Promise<number[]> {
+  private async embedGemini(text: string, apiKey: string, model: string): Promise<number[]> {
     return traceEmbedding(
       {
         name: 'gemini_embeddings',
-        model: embeddingModel(),
+        model,
         input: { length: text.length },
         feature: 'embeddings',
         companyId: null,
@@ -216,7 +218,7 @@ export class AIService {
       },
       async () => {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${embeddingModel()}:embedContent`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:embedContent`,
           {
             method: 'POST',
             headers: {
