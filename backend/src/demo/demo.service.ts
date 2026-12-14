@@ -582,11 +582,32 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
    * server-side; the browser only ever receives audio bytes.
    */
   async synthesizeSpeech(text: string): Promise<Buffer | null> {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!clean) return null;
+
+    // Fish Audio cloned voice (free tier): reference_id is the cloned
+    // voice's model id. Preferred when configured.
+    const fishKey = process.env.FISH_API_KEY;
+    const fishVoice = process.env.FISH_VOICE_ID;
+    if (fishKey && fishVoice) {
+      const res = await fetch('https://api.fish.audio/v1/tts', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${fishKey}`,
+          'Content-Type': 'application/json',
+          model: process.env.FISH_MODEL_ID || 's3-pro-free',
+        },
+        body: JSON.stringify({ text: clean, reference_id: fishVoice, format: 'mp3' }),
+      });
+      if (!res.ok) {
+        throw new Error(`Fish TTS HTTP ${res.status}: ${(await res.text()).slice(0, 150)}`);
+      }
+      return Buffer.from(await res.arrayBuffer());
+    }
+
     const apiKey = process.env.ELEVENLABS_API_KEY;
     const voiceId = process.env.ELEVENLABS_VOICE_ID;
     if (!apiKey || !voiceId) return null;
-    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
-    if (!clean) return null;
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
       method: 'POST',
       headers: {
