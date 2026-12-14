@@ -446,16 +446,18 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
       };
     }
 
-    // Combined hours + price questions (the classic first demo question):
-    // answer BOTH parts deterministically instead of whichever single
-    // retrieved chunk wins.
-    const asksHours = /\b(opening|hours|hour|open|close|closing)\b/i.test(question);
-    const asksPrice = /\b(price|prices|much|cost|whitening|charge|fee)\b/i.test(question);
-    if (asksHours && asksPrice) {
-      const both =
-        'Based on our information: Opening hours — Monday to Friday 08:00–18:00, Saturday 09:00–13:00, closed Sundays and bank holidays. Walk-ins are welcome (about a 20 minute wait). ' +
-        'Prices — check-up and clean £60, filling from £120, teeth whitening £180, first consultations free. All prices include the X-ray, and you can pay in monthly instalments over 12 months with no interest. ' +
-        'We are at 18 Clifton Park Road, Bristol BS8 2AB — phone 0117 496 0182.';
+    // Hours/price questions (combined or single-topic): answer
+    // deterministically with the exact practice facts instead of whichever
+    // retrieved chunk wins or an LLM paraphrase ("8:00 AM to 6:00 PM").
+    const isUrgent = URGENT_SYMPTOM_RE.test(question);
+    const asksHours = !isUrgent && /\b(opening|hours|hour|open|close|closing)\b/i.test(question);
+    const asksPrice = !isUrgent && /\b(price|prices|much|cost|whitening|charge|fee)\b/i.test(question);
+    if (asksHours || asksPrice) {
+      const hoursPart =
+        'Opening hours — Monday to Friday 08:00–18:00, Saturday 09:00–13:00, closed Sundays and bank holidays. Walk-ins are welcome (about a 20 minute wait).';
+      const pricePart =
+        'Prices — check-up and clean £60, filling from £120, teeth whitening £180, first consultations free. All prices include the X-ray, and you can pay in monthly instalments over 12 months with no interest.';
+      const both = `Based on our information: ${[asksHours ? hoursPart : '', asksPrice ? pricePart : ''].filter(Boolean).join(' ')} We are at 18 Clifton Park Road, Bristol BS8 2AB — phone 0117 496 0182.`;
       await this.store.createMessage({
         id: crypto.randomUUID(),
         conversationId: sessionId,
