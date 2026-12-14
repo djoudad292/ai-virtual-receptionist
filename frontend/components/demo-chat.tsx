@@ -729,6 +729,7 @@ export function DemoChat({ className }: { className?: string }) {
             <button
               type="button"
               disabled
+              aria-label="Toggle voice talk"
               aria-pressed={false}
               className={cn(
                 'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors',
@@ -742,6 +743,7 @@ export function DemoChat({ className }: { className?: string }) {
             <button
               type="button"
               onClick={toggleTalk}
+              aria-label="Toggle voice talk"
               aria-pressed={talkActive}
               className={cn(
                 'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
@@ -844,6 +846,7 @@ export function DemoChat({ className }: { className?: string }) {
             <button
               type="button"
               onClick={closePanel}
+              aria-label="Close booking panel"
               className="text-xs text-fg-muted transition-colors hover:text-fg"
             >
               Close

@@ -38,7 +38,9 @@ export default function BookPage() {
   const [booked, setBooked] = useState<DemoBookedAppointment | null>(null)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [showAllDays, setShowAllDays] = useState(false)
-  const bookingUrl = typeof window !== 'undefined' ? `${window.location.origin}/book` : '/book'
+  // Start at the server-rendered value so first client render matches the
+  // server HTML; the full origin is only filled in after mount (see effect).
+  const [bookingUrl, setBookingUrl] = useState('/book')
 
   const load = useCallback(async () => {
     setAvailState('loading')
@@ -57,6 +59,10 @@ export default function BookPage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    setBookingUrl(`${window.location.origin}/book`)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -147,7 +153,27 @@ export default function BookPage() {
 
                 <p className="mt-6 text-sm font-medium text-fg">Pick a time</p>
                 {availState === 'loading' && (
-                  <p className="mt-3 text-sm text-fg-muted">Loading free times…</p>
+                  <div className="mt-3 min-h-48">
+                    <p className="text-sm text-fg-muted">Loading free times…</p>
+                    <div aria-hidden className="mt-4 space-y-5">
+                      <div>
+                        <div className="h-4 w-24 rounded bg-surface-alt" />
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <div className="h-10 w-20 rounded-lg bg-surface-alt" />
+                          <div className="h-10 w-20 rounded-lg bg-surface-alt" />
+                          <div className="h-10 w-20 rounded-lg bg-surface-alt" />
+                        </div>
+                      </div>
+                      <div>
+                        <div className="h-4 w-24 rounded bg-surface-alt" />
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <div className="h-10 w-20 rounded-lg bg-surface-alt" />
+                          <div className="h-10 w-20 rounded-lg bg-surface-alt" />
+                          <div className="h-10 w-20 rounded-lg bg-surface-alt" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 )}
                 {availState === 'error' && (
                   <div className="mt-3">
@@ -261,12 +287,14 @@ export default function BookPage() {
                 <QrCode className="h-5 w-5 text-primary" />
                 Scan to book
               </h2>
-              {qrDataUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={qrDataUrl} alt="QR code linking to this booking page" className="mx-auto mt-4 h-44 w-44" />
-              ) : (
-                <p className="mt-4 text-sm text-fg-muted">QR code loading…</p>
-              )}
+              <div className="mt-4 flex h-44 items-center justify-center">
+                {qrDataUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={qrDataUrl} alt="QR code linking to this booking page" className="h-44 w-44" />
+                ) : (
+                  <p className="text-sm text-fg-muted">QR code loading…</p>
+                )}
+              </div>
               <p className="mt-3 text-sm text-fg-secondary">
                 Point your phone camera here to open this page on your phone — the clinic-counter version.
               </p>

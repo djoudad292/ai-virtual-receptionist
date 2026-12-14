@@ -1,14 +1,22 @@
 'use client'
 
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { Check } from 'lucide-react'
 import { DemoChat } from '@/components/demo-chat'
-import { DemoUpload } from '@/components/demo-upload'
 import { SiteHeader } from '@/components/site-header'
 import { WakeSplash } from '@/components/wake-splash'
 import { DemoIntake } from '@/components/demo-intake'
 
 const PORTFOLIO_URL = 'https://djaouad.is-a.dev'
+
+// Below the fold: keep DemoUpload out of the initial bundle. Its wrapping
+// section in the page keeps its own spacing, so loading it lazily does not
+// shift the content seen on first paint.
+const DemoUpload = dynamic(
+  () => import('@/components/demo-upload').then((mod) => mod.DemoUpload),
+  { ssr: false },
+)
 
 const WORTH_TRYING = [
   {
