@@ -17,6 +17,7 @@ import { AppointmentsModule } from './appointments/appointments.module';
 import { DepartmentsModule } from './departments/departments.module';
 import { WidgetModule } from './widget/widget.module';
 import { DemoModule } from './demo/demo.module';
+import { McpModule } from './mcp/mcp.module';
 import { AnalyticsController } from './analytics/analytics.controller';
 import { MetricsController } from './metrics/metrics.controller';
 import { HealthController } from './health/health.controller';
@@ -57,6 +58,7 @@ import { ObservabilityModule } from './observability/observability.module';
     RealtimeModule,
     WidgetModule,
     DemoModule,
+    McpModule,
     ObservabilityModule,
   ],
   controllers: [HealthController, AnalyticsController, MetricsController],
