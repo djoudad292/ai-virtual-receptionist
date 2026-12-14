@@ -142,8 +142,8 @@ export function DemoIntake() {
   const submitting = saveState === 'saving' || saveState === 'local'
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-6">
-      <header className="mb-5 flex items-start gap-3">
+    <section className="rounded-lg border border-border bg-surface p-5 shadow-card sm:p-6">
+      <header className="mb-4 flex items-start gap-3">
         <NotebookPen className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
         <div>
           <h2 className="text-base font-semibold text-fg">Visitor intake</h2>
@@ -158,9 +158,9 @@ export function DemoIntake() {
           e.preventDefault()
           onSave()
         }}
-        className="grid grid-cols-1 gap-y-5"
+        className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start"
       >
-        <div>
+        <div className="md:min-w-[14rem] md:flex-1">
           <label htmlFor="intake-fullName" className="flex items-center gap-2 text-sm font-medium text-fg">
             <Contact className="h-4 w-4 text-fg-muted" />
             Full name <span aria-hidden className="text-primary">*</span>
@@ -183,7 +183,7 @@ export function DemoIntake() {
           )}
         </div>
 
-        <div>
+        <div className="md:min-w-[14rem] md:flex-[1.5]">
           <label htmlFor="intake-reason" className="flex items-center gap-2 text-sm font-medium text-fg">
             <ClipboardList className="h-4 w-4 text-fg-muted" />
             Reason for visit
@@ -206,7 +206,7 @@ export function DemoIntake() {
           )}
         </div>
 
-        <div className="flex items-start gap-3 pt-2">
+        <div className="flex flex-wrap items-start gap-3 md:pt-6">
           <button
             type="button"
             onClick={() => {

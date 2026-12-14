@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --background: 232 64% 7%;
-  --foreground: 210 40% 98%;
-  --card: 232 64% 7%;
-  --card-foreground: 210 40% 98%;
-  --primary: 239 84% 67%;
-  --primary-foreground: 222.2 47.4% 11.2%;
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --border: 217.2 32.6% 17.5%;
+  --background: 40 33% 97%;
+  --foreground: 150 12% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 150 12% 13%;
+  --primary: 161 76% 24%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 24% 92%;
+  --secondary-foreground: 150 12% 13%;
+  --muted: 40 24% 92%;
+  --muted-foreground: 150 8% 45%;
+  --border: 40 24% 88%;
   --radius: 0.5rem;
 }
 
@@ -21,8 +21,7 @@
   body {
     @apply bg-bg text-fg font-sans antialiased;
     background-image:
-      radial-gradient(42rem 28rem at 100% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%),
-      radial-gradient(42rem 28rem at 0% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+      radial-gradient(42rem 28rem at 100% 0%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%);
   }
 
   :focus-visible {
@@ -138,29 +137,63 @@
 
 /*
  * Design tokens — generated from @supportai/ui (packages/ui/src/tokens.ts).
- * Dark is the default theme; light activates via [data-theme="light"].
+ * Light is the default theme; dark activates via [data-theme="dark"].
  */
-:root {
-  --bg: #070B1A;
-  --surface: #0E1530;
-  --surface-alt: #141E3E;
-  --surface-hover: #1B274E;
-  --border: #26325E;
-  --border-strong: #3B4A85;
-  --fg: #F4F6FF;
-  --fg-secondary: #AEB8D8;
-  --fg-muted: #8A96BC;
-  --primary: #6366F1;
-  --primary-strong: #4F46E5;
-  --primary-soft: rgba(99, 102, 241, 0.16);
+:root,
+[data-theme="light"] {
+  --bg: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-alt: #F1EBE3;
+  --surface-hover: #E9E1D4;
+  --border: #E3DACB;
+  --border-strong: #C9BBA0;
+  --fg: #1C2420;
+  --fg-secondary: #4A564F;
+  --fg-muted: #6E7A72;
+  --primary: #0F6B4F;
+  --primary-strong: #0B5440;
+  --primary-soft: rgba(15, 107, 79, 0.10);
   --primary-fg: #FFFFFF;
-  --gradient-from: #6366F1;
-  --gradient-to: #22D3EE;
-  --gradient-primary: linear-gradient(135deg, #6366F1, #22D3EE);
-  --accent: #22D3EE;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --success: #34D399;
-  --success-soft: rgba(52, 211, 153, 0.13);
+  --gradient-from: #0F6B4F;
+  --gradient-to: #14957B;
+  --gradient-primary: linear-gradient(135deg, #0F6B4F, #14957B);
+  --accent: #B07E28;
+  --accent-soft: rgba(176, 126, 40, 0.12);
+  --success: #177245;
+  --success-soft: rgba(23, 114, 69, 0.10);
+  --warning: #B45309;
+  --warning-soft: rgba(180, 83, 9, 0.10);
+  --danger: #DC2626;
+  --danger-strong: #B91C1C;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --violet: #7C3AED;
+  --violet-soft: rgba(124, 58, 237, 0.10);
+  --orange: #EA580C;
+  --orange-soft: rgba(234, 88, 12, 0.10);
+  --overlay: rgba(28, 36, 32, 0.45);
+}
+
+[data-theme="dark"] {
+  --bg: #0C1210;
+  --surface: #141C18;
+  --surface-alt: #1B2620;
+  --surface-hover: #223129;
+  --border: #2A3A31;
+  --border-strong: #3E5749;
+  --fg: #F2F5F0;
+  --fg-secondary: #B9C6BC;
+  --fg-muted: #93A69A;
+  --primary: #3DBA8C;
+  --primary-strong: #2A9D74;
+  --primary-soft: rgba(61, 186, 140, 0.14);
+  --primary-fg: #06231A;
+  --gradient-from: #2A9D74;
+  --gradient-to: #3DBA8C;
+  --gradient-primary: linear-gradient(135deg, #2A9D74, #3DBA8C);
+  --accent: #D9A441;
+  --accent-soft: rgba(217, 164, 65, 0.14);
+  --success: #3DBA8C;
+  --success-soft: rgba(61, 186, 140, 0.13);
   --warning: #FBBF24;
   --warning-soft: rgba(251, 191, 36, 0.13);
   --danger: #F87171;
@@ -170,38 +203,5 @@
   --violet-soft: rgba(167, 139, 250, 0.13);
   --orange: #FB923C;
   --orange-soft: rgba(251, 146, 60, 0.13);
-  --overlay: rgba(5, 8, 20, 0.74);
-}
-
-[data-theme="light"] {
-  --bg: #F6F7FC;
-  --surface: #FFFFFF;
-  --surface-alt: #EEF0FA;
-  --surface-hover: #E3E7F7;
-  --border: #D9DEEF;
-  --border-strong: #B9C2E3;
-  --fg: #12172E;
-  --fg-secondary: #44506E;
-  --fg-muted: #5B688A;
-  --primary: #4F46E5;
-  --primary-strong: #4338CA;
-  --primary-soft: rgba(79, 70, 229, 0.10);
-  --primary-fg: #FFFFFF;
-  --gradient-from: #4F46E5;
-  --gradient-to: #0E7490;
-  --gradient-primary: linear-gradient(135deg, #4F46E5, #0E7490);
-  --accent: #0e7490;
-  --accent-soft: rgba(14, 116, 144, 0.1);
-  --success: #047857;
-  --success-soft: rgba(4, 120, 87, 0.1);
-  --warning: #b45309;
-  --warning-soft: rgba(180, 83, 9, 0.1);
-  --danger: #dc2626;
-  --danger-strong: #b91c1c;
-  --danger-soft: rgba(220, 38, 38, 0.1);
-  --violet: #7c3aed;
-  --violet-soft: rgba(124, 58, 237, 0.1);
-  --orange: #ea580c;
-  --orange-soft: rgba(234, 88, 12, 0.1);
-  --overlay: rgba(18, 23, 46, 0.45);
+  --overlay: rgba(4, 8, 6, 0.72);
 }

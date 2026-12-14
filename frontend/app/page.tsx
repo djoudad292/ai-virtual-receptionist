@@ -46,7 +46,7 @@ export default function LandingPage() {
       <main>
         <section className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
           <div className="max-w-2xl">
-            <h1 className="max-w-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-3xl font-semibold leading-tight tracking-tight text-transparent sm:text-4xl">
+            <h1 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight text-fg sm:text-4xl">
               A receptionist that answers your website, day and night
             </h1>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-fg-secondary">

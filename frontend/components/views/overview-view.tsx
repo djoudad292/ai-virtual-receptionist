@@ -81,10 +81,10 @@ export default function OverviewView({ onNavigate }: { onNavigate: (tab: Tab) =>
   return (
     <div className="p-4 md:p-6">
       {!allDone && (
-        <div className="mb-8 rounded-xl border border-border bg-card p-5">
+        <div className="mb-8 rounded-xl border border-border bg-card p-5 shadow-card">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-foreground">Getting Started</h2>
+              <h2 className="font-display text-sm font-semibold text-foreground">Getting Started</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {completedSteps} of {setupSteps.length} steps done &mdash; follow these to get your receptionist running
               </p>
@@ -123,16 +123,16 @@ export default function OverviewView({ onNavigate }: { onNavigate: (tab: Tab) =>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-border bg-card p-5">
+          <div key={stat.label} className="rounded-xl border border-border bg-card p-5 shadow-card">
             <p className="text-sm text-muted-foreground">{stat.label}</p>
-            <p className={`mt-2 text-3xl font-bold ${stat.color}`}>{stat.value}</p>
+            <p className={`mt-2 font-display text-3xl font-bold ${stat.color}`}>{stat.value}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-5">
-          <h2 className="mb-4 text-sm font-semibold text-foreground">Recent Conversations</h2>
+        <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+          <h2 className="mb-4 font-display text-sm font-semibold text-foreground">Recent Conversations</h2>
           {loading ? (
             <div className="flex justify-center py-8">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -168,8 +168,8 @@ export default function OverviewView({ onNavigate }: { onNavigate: (tab: Tab) =>
           )}
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
-          <h2 className="mb-4 text-sm font-semibold text-foreground">Quick Actions</h2>
+        <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+          <h2 className="mb-4 font-display text-sm font-semibold text-foreground">Quick Actions</h2>
           <div className="space-y-3">
             {quickActions.map((action) => {
               const Icon = action.icon

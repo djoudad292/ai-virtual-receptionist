@@ -755,7 +755,7 @@ export function DemoChat({ className }: { className?: string }) {
           <MessageSquare className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-fg">{DEMO_TENANT.name}</p>
+          <p className="truncate font-display text-sm font-semibold text-fg">{DEMO_TENANT.name}</p>
           <p className="truncate text-xs text-fg-muted">{DEMO_TENANT.role} · {DEMO_TENANT.hours}</p>
         </div>
 

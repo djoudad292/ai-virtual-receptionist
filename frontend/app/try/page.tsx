@@ -58,14 +58,14 @@ export default function TryPage() {
         <section className="order-1 mx-auto w-full max-w-5xl px-4 py-12 sm:py-16 lg:order-2">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12">
             <div id="demo" className="min-w-0 scroll-mt-28 lg:order-2">
-              <DemoChat />
+              <DemoChat className="shadow-pop ring-1 ring-border" />
             </div>
 
-            <div className="min-w-0 lg:order-1">
-              <h1 className="max-w-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-3xl font-semibold leading-tight tracking-tight text-transparent sm:text-4xl">
+            <div className="min-w-0 lg:order-1 lg:sticky lg:top-24 lg:self-start">
+              <h1 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight text-fg sm:text-4xl">
                 Talk to it yourself
               </h1>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-fg-secondary">
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-fg-secondary sm:text-[15px]">
                 This is the same conversation your visitors get, for a sample dental practice in Bristol. Use the
                 buttons, type your own question, or toggle Talk and ask out loud — it answers by voice with live
                 subtitles. Answers use the live knowledge base when the API is reachable, with built-in demo rules as
@@ -73,24 +73,27 @@ export default function TryPage() {
               </p>
 
               <h2 className="mt-10 text-sm font-semibold tracking-tight">Worth trying</h2>
-              <div className="mt-4 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-                 {WORTH_TRYING.map((item) => (
-                   <div key={item.ask} className="border-t border-border pt-3">
-                     <button
-                       type="button"
-                       onClick={() => {
-                         window.dispatchEvent(new CustomEvent('demo:ask', { detail: item.ask }))
-                         const demo = document.getElementById('demo')
-                         if (demo) demo.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                       }}
-                       className="text-left text-sm font-semibold text-fg-secondary hover:text-fg"
-                     >
-                       {item.ask}
-                     </button>
-                     <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{item.does}</p>
-                   </div>
+              <ol className="mt-2 divide-y divide-border">
+                 {WORTH_TRYING.map((item, i) => (
+                   <li key={item.ask} className="flex gap-4 py-4">
+                     <span aria-hidden className="font-display text-lg leading-snug text-accent">{i + 1}</span>
+                     <div className="min-w-0">
+                       <button
+                         type="button"
+                         onClick={() => {
+                           window.dispatchEvent(new CustomEvent('demo:ask', { detail: item.ask }))
+                           const demo = document.getElementById('demo')
+                           if (demo) demo.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                         }}
+                         className="text-left text-sm font-semibold text-fg-secondary hover:text-fg"
+                       >
+                         {item.ask}
+                       </button>
+                       <p className="mt-1 text-sm leading-relaxed text-fg-muted">{item.does}</p>
+                     </div>
+                   </li>
                  ))}
-              </div>
+              </ol>
 
               <ul className="mt-8 space-y-2 text-sm text-fg-muted">
                 {['Finished the booking? Hit reset and run it again', 'Every answer comes from the practice notes, not a guess'].map(

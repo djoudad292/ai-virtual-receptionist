@@ -34,7 +34,7 @@ export default function Sidebar({ active, onNavigate }: SidebarProps) {
               className={cn(
                 'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-left',
                 isActive
-                  ? 'bg-primary/10 text-primary'
+                  ? 'rounded-full bg-primary-soft font-medium text-primary'
                   : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
               )}
             >

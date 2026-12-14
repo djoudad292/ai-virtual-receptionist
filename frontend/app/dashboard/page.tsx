@@ -59,7 +59,7 @@ export default function DashboardPage() {
           >
             <Menu className="h-6 w-6" />
           </button>
-          <h1 className="text-lg font-semibold text-foreground">{activeLabel}</h1>
+          <h1 className="font-display text-lg font-semibold text-foreground">{activeLabel}</h1>
         </header>
 
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 overflow-hidden outline-none">

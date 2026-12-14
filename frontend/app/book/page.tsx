@@ -37,7 +37,7 @@ export default function BookPage() {
   const [error, setError] = useState('')
   const [booked, setBooked] = useState<DemoBookedAppointment | null>(null)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
-  const [showAllDays, setShowAllDays] = useState(false)
+  const [selectedDayIdx, setSelectedDayIdx] = useState(0)
   // Start at the server-rendered value so first client render matches the
   // server HTML; the full origin is only filled in after mount (see effect).
   const [bookingUrl, setBookingUrl] = useState('/book')
@@ -59,6 +59,13 @@ export default function BookPage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  // Keep the selected day in range whenever fresh availability arrives.
+  useEffect(() => {
+    if (availability && selectedDayIdx >= availability.days.length) {
+      setSelectedDayIdx(0)
+    }
+  }, [availability, selectedDayIdx])
 
   useEffect(() => {
     setBookingUrl(`${window.location.origin}/book`)
@@ -109,7 +116,7 @@ export default function BookPage() {
       <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
           <div className="min-w-0">
-            <h1 className="bg-gradient-to-r from-primary to-accent bg-clip-text text-3xl font-semibold leading-tight tracking-tight text-transparent sm:text-4xl">
+            <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-fg sm:text-4xl">
               Book an appointment
             </h1>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-fg-secondary">
@@ -190,48 +197,64 @@ export default function BookPage() {
                   </div>
                 )}
                 {availState === 'ready' && availability && (
-                  <div className="mt-3 space-y-5">
-                    {(showAllDays ? availability.days : availability.days.slice(0, 2)).map((day) => (
-                      <div key={day.date}>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{day.label}</p>
-                        {day.slots.length === 0 ? (
-                          <p className="mt-2 text-sm text-fg-muted">Fully booked</p>
-                        ) : (
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {day.slots.map((slot) => {
-                              const isPicked = picked?.start === slot.start
-                              return (
-                                <button
-                                  key={slot.start}
-                                  type="button"
-                                  aria-pressed={isPicked}
-                                  onClick={() => setPicked({ ...slot, dayLabel: day.label })}
-                                  className={cn(
-                                    'inline-flex min-h-10 items-center justify-center rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
-                                    isPicked
-                                      ? 'border-primary bg-primary font-medium text-primary-fg'
-                                      : 'border-border text-fg hover:border-primary hover:text-primary',
-                                  )}
-                                >
-                                  {slot.label}
-                                </button>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                    {availability.days.length > 2 && (
-                      <button
-                        type="button"
-                        aria-expanded={showAllDays}
-                        onClick={() => setShowAllDays((v) => !v)}
-                        className="min-h-10 rounded-lg border border-border px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 ring-primary/50"
-                      >
-                        {showAllDays ? 'Show fewer days' : 'Show more days'}
-                      </button>
-                    )}
-                    <p className="text-xs text-fg-muted">
+                  <div className="mt-3">
+                    <div
+                      role="group"
+                      aria-label="Choose a day"
+                      className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-1"
+                    >
+                      {availability.days.map((day, idx) => {
+                        const isSelected = idx === Math.min(selectedDayIdx, availability.days.length - 1)
+                        return (
+                          <button
+                            key={day.date}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedDayIdx(idx)}
+                            className={cn(
+                              'inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
+                              isSelected
+                                ? 'border-primary bg-primary font-medium text-primary-fg'
+                                : 'border-border text-fg hover:border-primary hover:text-primary',
+                            )}
+                          >
+                            {day.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    {(() => {
+                      const day = availability.days[Math.min(selectedDayIdx, availability.days.length - 1)]
+                      if (!day) return null
+                      return day.slots.length === 0 ? (
+                        <p className="mt-2 text-sm text-fg-muted">Fully booked</p>
+                      ) : (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {day.slots.map((slot) => {
+                            const isPicked = picked?.start === slot.start
+                            return (
+                              <button
+                                key={slot.start}
+                                type="button"
+                                aria-pressed={isPicked}
+                                onClick={() => setPicked({ ...slot, dayLabel: day.label })}
+                                className={cn(
+                                  'inline-flex min-h-11 items-center justify-center rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
+                                  isPicked
+                                    ? 'border-primary bg-primary font-medium text-primary-fg'
+                                    : 'border-border text-fg hover:border-primary hover:text-primary',
+                                )}
+                              >
+                                {slot.label}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )
+                    })()}
+
+                    <p className="mt-4 text-xs text-fg-muted">
                       Times are at the practice ({availability.timezone}).
                     </p>
                   </div>
@@ -247,10 +270,27 @@ export default function BookPage() {
                   type="button"
                   disabled={!picked || booking}
                   onClick={() => void handleBook()}
-                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-fg transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-6 hidden items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-fg transition-opacity disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
                 >
                   <CalendarCheck className="h-4 w-4" />
                   {booking ? 'Booking…' : picked ? `Book ${picked.dayLabel} at ${picked.label}` : 'Pick a time first'}
+                </button>
+              </div>
+            )}
+
+            {!booked && (
+              <div className="sticky bottom-3 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3 shadow-pop ring-1 ring-border lg:hidden">
+                <p className="min-w-0 truncate text-sm text-fg-secondary" aria-live="polite">
+                  {picked ? `${picked.dayLabel} · ${picked.label}` : 'Pick a time first'}
+                </p>
+                <button
+                  type="button"
+                  disabled={!picked || booking}
+                  onClick={() => void handleBook()}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-fg transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <CalendarCheck className="h-4 w-4" />
+                  {booking ? 'Booking…' : 'Book'}
                 </button>
               </div>
             )}

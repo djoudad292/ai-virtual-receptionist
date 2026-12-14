@@ -11,28 +11,28 @@ const PORTFOLIO_URL = 'https://djaouad.is-a.dev'
 export function SiteHeader({ withSectionLinks = false }: { withSectionLinks?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <span className="text-sm font-semibold tracking-tight">Receptionist</span>
-        <nav className="flex items-center gap-4 text-sm">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:gap-4">
+        <span className="whitespace-nowrap text-sm font-semibold tracking-tight">Receptionist</span>
+        <nav className="flex items-center gap-2 text-sm sm:gap-4">
           {withSectionLinks && (
             <>
-              <a href="#what-it-does" className="hidden text-fg-muted transition-colors hover:text-fg sm:inline">
+              <a href="#what-it-does" className="hidden whitespace-nowrap text-fg-muted transition-colors hover:text-fg sm:inline">
                 What it does
               </a>
-              <a href="#how-it-works" className="hidden text-fg-muted transition-colors hover:text-fg sm:inline">
+              <a href="#how-it-works" className="hidden whitespace-nowrap text-fg-muted transition-colors hover:text-fg sm:inline">
                 How it works
               </a>
             </>
           )}
-          <Link href="/login" className="text-fg-muted transition-colors hover:text-fg">
+          <Link href="/login" className="whitespace-nowrap px-1 text-fg-muted transition-colors hover:text-fg">
             Sign in
           </Link>
-          <Link href="/register" className="border border-border px-3 py-1.5 font-medium transition-colors hover:border-border-strong">
+          <Link href="/register" className="hidden whitespace-nowrap border border-border px-3 py-1.5 font-medium transition-colors hover:border-border-strong sm:inline-flex">
             Create account
           </Link>
           <Link
             href="/try"
-            className="bg-primary px-3 py-1.5 font-semibold text-primary-fg transition-colors hover:bg-primary-strong"
+            className="inline-flex whitespace-nowrap bg-primary px-3 py-1.5 font-semibold text-primary-fg transition-colors hover:bg-primary-strong"
           >
             Try it
           </Link>
