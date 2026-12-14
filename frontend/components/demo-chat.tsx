@@ -155,6 +155,7 @@ export function DemoChat({ className }: { className?: string }) {
   const bookingRef = useRef(false)
   const nameRef = useRef<HTMLInputElement>(null)
 
+  const cloneCtxRef = useRef<AudioContext | null>(null)
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
   const speechRef = useRef<{ timers: number[]; spokenId?: string }>({ timers: [] })
   const flowRef = useRef(flow)
@@ -249,6 +250,27 @@ export function DemoChat({ className }: { className?: string }) {
       window.clearTimeout(timer)
     }
     if (!res.ok) throw new Error('Voice clone unavailable on this deployment')
+    // Playback via the gesture-unlocked AudioContext (created in
+    // toggleTalk): HTMLAudio.play() after an async fetch started outside a
+    // user-gesture chain is blocked by Chrome autoplay policy, which made
+    // every reply silently fall back to the robot browser voice.
+    const ctx = cloneCtxRef.current
+    if (ctx) {
+      if (ctx.state === 'suspended') await ctx.resume()
+      const decoded = await ctx.decodeAudioData((await res.arrayBuffer()).slice(0))
+      const src = ctx.createBufferSource()
+      src.buffer = decoded
+      src.connect(ctx.destination)
+      src.onended = () => {
+        if (speechRef.current.spokenId === spokenId) {
+          speechRef.current.spokenId = undefined
+          setSpeaking(false)
+          setSubtitle('')
+        }
+      }
+      src.start()
+      return
+    }
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
     const audio = new Audio(url)
@@ -673,7 +695,19 @@ export function DemoChat({ className }: { className?: string }) {
     else startListening()
   }
 
+  // Create/resume the WebAudio context inside the Talk click (a genuine
+  // user gesture) so later cloned-voice playback is allowed to start.
+  const unlockCloneAudio = () => {
+    try {
+      const Ctor = window.AudioContext || (window as any).webkitAudioContext
+      if (!Ctor) return
+      if (!cloneCtxRef.current) cloneCtxRef.current = new Ctor()
+      if (cloneCtxRef.current.state === 'suspended') void cloneCtxRef.current.resume()
+    } catch {}
+  }
+
   const toggleTalk = () => {
+    unlockCloneAudio()
     cancelSpeech()
     cancelListening()
     setTalkActive((prev) => !prev)

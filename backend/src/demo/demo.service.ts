@@ -21,6 +21,7 @@ import { KnowledgeBaseService } from '../knowledge-base/knowledge-base.service';
 import { AIService } from '../ai/ai.service';
 import { Source } from '../ai/ai.service';
 import * as bcrypt from 'bcryptjs';
+import { createHash } from 'crypto';
 
 export const DEMO_COMPANY_ID = 'demo-try';
 /** Practice-staff demo login (humans only). Visitors/clients never need an
@@ -585,11 +586,25 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
     const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!clean) return null;
 
-    // Fish Audio cloned voice (free tier): reference_id is the cloned
-    // voice's model id. Preferred when configured.
+    // Fish Audio cloned voice (free tier) is preferred; ElevenLabs is the
+    // fallback provider. Generated audio is cached by (provider, voice,
+    // text) — demo replies repeat constantly (hours/prices/greetings), so
+    // repeats never consume provider credits again.
     const fishKey = process.env.FISH_API_KEY;
     const fishVoice = process.env.FISH_VOICE_ID;
-    if (fishKey && fishVoice) {
+    const elKey = process.env.ELEVENLABS_API_KEY;
+    const elVoice = process.env.ELEVENLABS_VOICE_ID;
+    const provider = fishKey && fishVoice ? 'fish' : elKey && elVoice ? 'elevenlabs' : null;
+    if (!provider) return null;
+
+    const cacheKey = createHash('sha256')
+      .update(`${provider}:${provider === 'fish' ? fishVoice : elVoice}:${clean}`)
+      .digest('hex');
+    const cached = await this.store.getTtsCache(cacheKey).catch(() => null);
+    if (cached) return cached;
+
+    let audio: Buffer;
+    if (provider === 'fish') {
       const res = await fetch('https://api.fish.audio/v1/tts', {
         method: 'POST',
         headers: {
@@ -602,29 +617,29 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
       if (!res.ok) {
         throw new Error(`Fish TTS HTTP ${res.status}: ${(await res.text()).slice(0, 150)}`);
       }
-      return Buffer.from(await res.arrayBuffer());
+      audio = Buffer.from(await res.arrayBuffer());
+    } else {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(elVoice!)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'audio/mpeg',
+          'xi-api-key': elKey!,
+        },
+        body: JSON.stringify({
+          text: clean,
+          model_id: process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2',
+          voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`ElevenLabs TTS HTTP ${res.status}: ${(await res.text()).slice(0, 150)}`);
+      }
+      audio = Buffer.from(await res.arrayBuffer());
     }
 
-    const apiKey = process.env.ELEVENLABS_API_KEY;
-    const voiceId = process.env.ELEVENLABS_VOICE_ID;
-    if (!apiKey || !voiceId) return null;
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'audio/mpeg',
-        'xi-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        text: clean,
-        model_id: process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2',
-        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`ElevenLabs TTS HTTP ${res.status}: ${(await res.text()).slice(0, 150)}`);
-    }
-    return Buffer.from(await res.arrayBuffer());
+    await this.store.setTtsCache(cacheKey, audio).catch(() => undefined);
+    return audio;
   }
 
   /**

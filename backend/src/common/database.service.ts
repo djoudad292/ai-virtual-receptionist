@@ -167,6 +167,11 @@ const SCHEMA_STATEMENTS: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_retrieval_metrics_created ON retrieval_metrics(created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_retrieval_metrics_company ON retrieval_metrics(company_id)`,
+  `CREATE TABLE IF NOT EXISTS tts_cache (
+    cache_key TEXT PRIMARY KEY,
+    audio BYTEA NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
+  )`,
 ];
 
 const HNSW_INDEX_STATEMENT = `CREATE INDEX IF NOT EXISTS knowledge_chunks_embedding_idx ON knowledge_chunks USING hnsw (embedding vector_cosine_ops)`;

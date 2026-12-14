@@ -165,6 +165,8 @@ describe('DemoService', () => {
           Promise.resolve({ ...data, id: 'dept-1', createdAt: new Date() }),
         ),
       purgeExpiredDocuments: jest.fn().mockResolvedValue(0),
+      getTtsCache: jest.fn().mockResolvedValue(null),
+      setTtsCache: jest.fn().mockResolvedValue(undefined),
       findUserByEmail: jest.fn().mockResolvedValue({ id: 'staff-1', email: 'staff@northside.demo' }),
       createUser: jest
         .fn()
@@ -286,6 +288,44 @@ describe('DemoService', () => {
 
     expect(result.response).toContain('member of our team is in this conversation');
     expect(aiService.generateResponse).not.toHaveBeenCalled();
+  });
+
+  it('synthesizeSpeech returns cached audio without calling the provider', async () => {
+    process.env.FISH_API_KEY = 'fish-test-key';
+    process.env.FISH_VOICE_ID = 'voice-123';
+    (store.getTtsCache as jest.Mock).mockResolvedValue(Buffer.from('cached-audio'));
+    const fetchSpy = jest.fn();
+    const originalFetch = global.fetch;
+    global.fetch = fetchSpy as any;
+    try {
+      const audio = await demoService.synthesizeSpeech('Hello there');
+      expect(audio?.toString()).toBe('cached-audio');
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      global.fetch = originalFetch;
+      delete process.env.FISH_API_KEY;
+      delete process.env.FISH_VOICE_ID;
+    }
+  });
+
+  it('synthesizeSpeech generates via Fish and caches on miss', async () => {
+    process.env.FISH_API_KEY = 'fish-test-key';
+    process.env.FISH_VOICE_ID = 'voice-123';
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      arrayBuffer: async () => new TextEncoder().encode('fresh-audio').buffer,
+      text: async () => '',
+    })) as any;
+    try {
+      const audio = await demoService.synthesizeSpeech('Hello there');
+      expect(audio?.toString()).toBe('fresh-audio');
+      expect(store.setTtsCache).toHaveBeenCalled();
+    } finally {
+      global.fetch = originalFetch;
+      delete process.env.FISH_API_KEY;
+      delete process.env.FISH_VOICE_ID;
+    }
   });
 
   it('persists assistant message as "system" when source is escalate', async () => {

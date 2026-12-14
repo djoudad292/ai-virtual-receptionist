@@ -308,6 +308,22 @@ export class StoreService {
     return rows[0];
   }
 
+  /** Cached cloned-voice audio by (provider, voice, text) hash — repeats are free. */
+  async getTtsCache(cacheKey: string): Promise<Buffer | null> {
+    const row = await this.db.queryOne<{ audio: any }>(
+      `SELECT audio FROM tts_cache WHERE cache_key = $1`,
+      [cacheKey],
+    );
+    return row?.audio ? Buffer.from(row.audio) : null;
+  }
+
+  async setTtsCache(cacheKey: string, audio: Buffer): Promise<void> {
+    await this.db.execute(
+      `INSERT INTO tts_cache (cache_key, audio) VALUES ($1, $2) ON CONFLICT (cache_key) DO NOTHING`,
+      [cacheKey, audio],
+    );
+  }
+
   async findConversationById(id: string): Promise<StoredConversation | null> {
     return this.db.queryOne<StoredConversation>(
       `SELECT id, company_id AS "companyId", title, status, department, assigned_agent_id AS "assignedAgentId", lead_id AS "leadId", metadata, created_at AS "createdAt", updated_at AS "updatedAt"
