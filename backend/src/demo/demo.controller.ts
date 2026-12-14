@@ -4,6 +4,7 @@ import {
   Get,
   Body,
   Query,
+  Res,
   UploadedFile,
   UseInterceptors,
   BadRequestException,
@@ -193,6 +194,29 @@ export class DemoController {
     }
 
     return this.demoService.ask(sessionId, trimmed);
+  }
+
+  /**
+   * Cloned-voice TTS (env-gated). Returns audio/mpeg when ElevenLabs is
+   * configured; otherwise 404 { disabled: true } so the widget falls back
+   * to the browser's built-in voice.
+   */
+  @Post('tts')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  async tts(@Body('text') text: unknown, @Res() res: any): Promise<void> {
+    const clean = typeof text === 'string' ? text.trim() : '';
+    if (!clean || clean.length > 500) {
+      res.status(400).json({ message: 'A non-empty text (max 500 characters) is required' });
+      return;
+    }
+    const audio = await this.demoService.synthesizeSpeech(clean);
+    if (!audio) {
+      res.status(404).json({ disabled: true, message: 'Voice clone is not configured on this deployment' });
+      return;
+    }
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(audio);
   }
 
   @Get('availability')

@@ -108,6 +108,32 @@ export class AIService {
    * scoring — it never silently returns a nonsense vector.
    */
   async generateEmbedding(text: string): Promise<number[]> {
+    // Gemini native embeddings (gemini-embedding-001) at exactly 1536 dims —
+    // matches the pgvector column and the free tier. Key from
+    // EMBEDDING_API_KEY / GOOGLE_API_KEY / GEMINI_API_KEY.
+    const geminiKey = process.env.EMBEDDING_API_KEY || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
+    if (embeddingModel().startsWith('gemini-') && geminiKey) {
+      try {
+        const embedding = await this.withTimeout(this.embedGemini(text, geminiKey), 15000);
+        if (embedding?.length === EMBEDDING_DIM) {
+          this.embeddings.recordVectorSuccess();
+          return embedding;
+        }
+        throw new Error(`Gemini returned a ${embedding?.length ?? 0}-dim embedding`);
+      } catch (err) {
+        const detail = (err as Error).message;
+        if (!allowHashEmbeddings()) {
+          this.embeddings.recordDegraded('provider-error', detail);
+          throw new EmbeddingsUnavailableError(
+            `Gemini embeddings unavailable (${detail}) and ALLOW_HASH_EMBEDDINGS is not enabled`,
+            'provider-error',
+          );
+        }
+        this.embeddings.recordDegraded('provider-error', detail, true);
+        return markHashVector(this.embedLocally(text));
+      }
+    }
+
     if (process.env.OPENAI_API_KEY) {
       try {
         const embedding = await this.withTimeout(this.embedOpenAI(text), 15000);
@@ -172,6 +198,44 @@ export class AIService {
         }
         const json: any = await res.json();
         return json.data?.[0]?.embedding;
+      },
+    );
+  }
+
+  private async embedGemini(text: string, apiKey: string): Promise<number[]> {
+    return traceEmbedding(
+      {
+        name: 'gemini_embeddings',
+        model: embeddingModel(),
+        input: { length: text.length },
+        feature: 'embeddings',
+        companyId: null,
+        summarizeOutput: (result: unknown) => ({
+          dimensions: Array.isArray(result) ? result.length : null,
+        }),
+      },
+      async () => {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${embeddingModel()}:embedContent`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify({
+              content: { parts: [{ text: text.replace(/\s+/g, ' ').trim().slice(0, 8000) }] },
+              outputDimensionality: EMBEDDING_DIM,
+              taskType: 'RETRIEVAL_QUERY',
+            }),
+          },
+        );
+        if (!res.ok) {
+          const body = await res.text();
+          throw new Error(`Gemini embedding HTTP ${res.status}: ${body.slice(0, 150)}`);
+        }
+        const json: any = await res.json();
+        return json.embedding?.values;
       },
     );
   }

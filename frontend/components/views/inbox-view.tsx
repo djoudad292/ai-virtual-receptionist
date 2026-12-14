@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import { apiFetch, getSocketUrl, paginate, restSendMessage, restPollMessages, probeWsSupport } from '@/lib/api'
 import { useToast } from '@/components/toast'
-import { Send, Loader2, UserCheck, CheckCircle, ArrowLeft, Sparkles, PhoneCall, Plus } from 'lucide-react'
+import { Send, Loader2, UserCheck, CheckCircle, ArrowLeft, Sparkles, PhoneCall, Plus, Bot } from 'lucide-react'
 import { io, Socket } from 'socket.io-client'
 import InboxAiTalk from '@/components/views/inbox-ai-talk'
 
@@ -499,6 +499,20 @@ export default function InboxView() {
     }
   }
 
+  const handleResumeAi = async () => {
+    if (!selectedConv) return
+    try {
+      const res = await apiFetch(`/realtime/conversations/${selectedConv}/resume-ai`, { method: 'POST' })
+      if (res?.id || res?.content) {
+        setMessages((prev) => (prev.some((m) => m.id === res.id) ? prev : [...prev, res]))
+      }
+      setReloadKey((k) => k + 1)
+      addToast('AI receptionist resumed this conversation', 'success')
+    } catch {
+      addToast('Failed to resume AI', 'error')
+    }
+  }
+
   const handleResolve = async () => {
     if (!selectedConv) return
     try {
@@ -659,6 +673,13 @@ export default function InboxView() {
                 >
                   <UserCheck className="h-3.5 w-3.5" />
                   <span className="hidden md:inline">Takeover</span>
+                </button>
+                <button
+                  onClick={handleResumeAi}
+                  className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors md:px-3"
+                >
+                  <Bot className="h-3.5 w-3.5" />
+                  <span className="hidden md:inline">Resume AI</span>
                 </button>
                 <button
                   onClick={handleResolve}

@@ -22,6 +22,9 @@ describe('embeddings degradation contract', () => {
     delete process.env.OPENAI_API_KEY;
     delete process.env.ALLOW_HASH_EMBEDDINGS;
     delete process.env.EMBEDDING_MODEL;
+    delete process.env.EMBEDDING_API_KEY;
+    delete process.env.GOOGLE_API_KEY;
+    delete process.env.GEMINI_API_KEY;
 
     store = {
       countChunks: jest.fn().mockResolvedValue(1),
@@ -106,6 +109,28 @@ describe('embeddings degradation contract', () => {
     expect(outcome.mode).toBe('hash-fallback');
     expect(store.searchChunksPublished).not.toHaveBeenCalled();
     expect(store.searchChunksPublishedKeyword).toHaveBeenCalledTimes(1);
+  });
+
+  it('serves 1536-dim vectors from Gemini when EMBEDDING_MODEL is a gemini model', async () => {
+    process.env.EMBEDDING_MODEL = 'gemini-embedding-001';
+    process.env.EMBEDDING_API_KEY = 'test-gemini-key';
+    const originalFetch = global.fetch;
+    let calledUrl = '';
+    global.fetch = jest.fn(async (url: any) => {
+      calledUrl = String(url);
+      return {
+        ok: true,
+        json: async () => ({ embedding: { values: new Array(1536).fill(0.01) } }),
+        text: async () => '',
+      } as any;
+    }) as any;
+    try {
+      const vector = await aiService.generateEmbedding('business hours');
+      expect(vector).toHaveLength(1536);
+      expect(calledUrl).toContain('gemini-embedding-001:embedContent');
+    } finally {
+      global.fetch = originalFetch;
+    }
   });
 
   it('exposes an honest health snapshot', () => {

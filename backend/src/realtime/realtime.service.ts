@@ -177,6 +177,23 @@ export class RealtimeService {
     });
   }
 
+  /** Hand the conversation back to the AI (clears the takeover flag). */
+  async resumeAi(conversationId: string, auth: RealtimeAuth) {
+    await this.checkAccess(conversationId, auth);
+    const conv = await this.store.findConversationById(conversationId);
+    if (conv) {
+      await this.store.updateConversation(conversationId, {
+        metadata: { ...((conv.metadata as any) || {}), agentTakeover: false },
+      });
+    }
+    return this.chatService.sendMessage(
+      conversationId,
+      null,
+      'system',
+      'The AI receptionist has resumed this conversation.',
+    );
+  }
+
   async takeover(conversationId: string, auth: RealtimeAuth) {
     const company = await this.checkAccess(conversationId, auth);
     const agent = await this.chatService.assignAgent(conversationId, auth.id, auth.companyId || company);

@@ -36,7 +36,7 @@ import {
   reply,
 } from '@/lib/demo-conversation'
 import type { Message, Reply, Step } from '@/lib/demo-conversation'
-import { restPollMessages } from '@/lib/api'
+import { API_URL, restPollMessages } from '@/lib/api'
 import { getDemoSessionId } from '@/lib/demo-session'
 import { getDemoIntake, onIntakeSaved } from '@/lib/demo-intake'
 
@@ -222,7 +222,54 @@ export function DemoChat({ className }: { className?: string }) {
 
   // Speaks a reception reply with a karaoke subtitle. Driven by the same
   // reply computed in send(), never invoked on mount or without a user gesture.
+  // Voice-clone path (env-gated on the backend): fetch generated audio and
+  // play it. Throws on any failure so the caller falls back to the built-in
+  // browser voice below — Talk mode works identically either way.
+  const speakCloned = async (text: string): Promise<void> => {
+    cancelListening()
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    } catch {}
+    const spokenId = `${Date.now()}`
+    speechRef.current.spokenId = spokenId
+    clearSpeechTimers()
+    setSpeaking(true)
+    setSubtitle(text)
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 20000)
+    let res: Response
+    try {
+      res = await fetch(`${API_URL}/demo/tts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text.slice(0, 500) }),
+        signal: controller.signal,
+      })
+    } finally {
+      window.clearTimeout(timer)
+    }
+    if (!res.ok) throw new Error('Voice clone unavailable on this deployment')
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const audio = new Audio(url)
+    const done = () => {
+      URL.revokeObjectURL(url)
+      if (speechRef.current.spokenId === spokenId) {
+        speechRef.current.spokenId = undefined
+        setSpeaking(false)
+        setSubtitle('')
+      }
+    }
+    audio.onended = done
+    audio.onerror = done
+    await audio.play()
+  }
+
   const speak = (text: string) => {
+    void speakCloned(text).catch(() => speakWithBrowserVoice(text))
+  }
+
+  const speakWithBrowserVoice = (text: string) => {
     if (!speechSupported) return
     // Safety: a speaking reply must never overlap with listening.
     cancelListening()
@@ -395,7 +442,7 @@ export function DemoChat({ className }: { className?: string }) {
           const type = String(m.senderType || m.sender_type || '')
           const content = String(m.content || '')
           if (type === 'agent' && content) appendReception(`Team: ${content}`)
-          else if (type === 'system' && /taken over/i.test(content)) appendReception(content)
+          else if (type === 'system' && /(taken over|has resumed)/i.test(content)) appendReception(content)
         }
       } catch {
         // transient poll failures are fine — next tick retries

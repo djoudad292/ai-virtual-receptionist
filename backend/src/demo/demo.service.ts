@@ -576,6 +576,37 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
+   * Optional cloned-voice TTS via ElevenLabs. Env-gated: returns null when
+   * ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID are not configured (the widget
+   * then falls back to the browser's built-in voice). The API key stays
+   * server-side; the browser only ever receives audio bytes.
+   */
+  async synthesizeSpeech(text: string): Promise<Buffer | null> {
+    const apiKey = process.env.ELEVENLABS_API_KEY;
+    const voiceId = process.env.ELEVENLABS_VOICE_ID;
+    if (!apiKey || !voiceId) return null;
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!clean) return null;
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'audio/mpeg',
+        'xi-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        text: clean,
+        model_id: process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2',
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`ElevenLabs TTS HTTP ${res.status}: ${(await res.text()).slice(0, 150)}`);
+    }
+    return Buffer.from(await res.arrayBuffer());
+  }
+
+  /**
    * Free slots the practice can actually honour: opening hours minus the
    * appointments already stored, in the practice's own timezone. Nothing is
    * invented here — if a slot is not in this list it is not bookable.

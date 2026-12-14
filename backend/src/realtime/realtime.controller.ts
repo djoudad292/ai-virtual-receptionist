@@ -78,4 +78,12 @@ export class RealtimeController {
     if (!auth.companyId) throw new ForbiddenException('Agent company required');
     return this.realtime.takeover(id, auth);
   }
+
+  @Post('conversations/:id/resume-ai')
+  @UseGuards(JwtAuthGuard)
+  async resumeAi(@Param('id') id: string, @Req() req: any) {
+    const auth = req.user as RealtimeAuth;
+    if (!auth.companyId) throw new ForbiddenException('Agent company required');
+    return this.realtime.resumeAi(id, auth);
+  }
 }
