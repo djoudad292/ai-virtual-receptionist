@@ -29,8 +29,11 @@ export const DEMO_COMPANY_ID = 'demo-try';
  *  sample data only. */
 export const DEMO_STAFF_EMAIL = 'admin@gmail.com';
 export const DEMO_STAFF_PASSWORD = 'admin';
-/** Same demo admin, second easy address. */
-export const DEMO_STAFF_ALIASES = ['admin@djaouad.is-a.dev'];
+/** Additional demo admin logins (same demo company). */
+export const DEMO_STAFF_ALIASES: { email: string; password: string }[] = [
+  { email: 'admin@djaouad.is-a.dev', password: 'admin' },
+  { email: 'staff@northside.demo', password: 'northside-demo' },
+];
 export const UPLOAD_TTL_MS = 12 * 60 * 60 * 1000;
 const PURGE_INTERVAL_MS = 10 * 60 * 1000;
 const INTAKE_CONTEXT_MAX_LEN = 600;
@@ -215,13 +218,17 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
     // Demo admin account(s) so the practice team can sign in and see the
     // bookings/conversations visitors create. Dashboard is admin-only;
     // clients/visitors never sign in. Idempotent: created once each.
-    for (const email of [DEMO_STAFF_EMAIL, ...DEMO_STAFF_ALIASES]) {
+    const adminLogins = [
+      { email: DEMO_STAFF_EMAIL, password: DEMO_STAFF_PASSWORD },
+      ...DEMO_STAFF_ALIASES,
+    ];
+    for (const { email, password } of adminLogins) {
       const staffUser = await this.store.findUserByEmail(email);
       if (!staffUser) {
         await this.store.createUser({
           id: crypto.randomUUID(),
           email,
-          password: await bcrypt.hash(DEMO_STAFF_PASSWORD, 10),
+          password: await bcrypt.hash(password, 10),
           name: 'Admin (Demo)',
           role: 'COMPANY_ADMIN',
           companyId: DEMO_COMPANY_ID,
