@@ -212,6 +212,10 @@ export class DatabaseService {
   }
 
   async query<T extends Record<string, any> = any>(text: string, params?: any[]): Promise<T[]> {
+    // Lazy self-init: on serverless the boot path may be skipped or an
+    // instance may outlive a database rebuild — never query an
+    // uninitialized schema.
+    if (!this.initialized) await this.initialize();
     const result = await this.pool.query(text, params);
     return result.rows as T[];
   }
@@ -222,6 +226,7 @@ export class DatabaseService {
   }
 
   async execute(text: string, params?: any[]): Promise<void> {
+    if (!this.initialized) await this.initialize();
     await this.pool.query(text, params);
   }
 }
