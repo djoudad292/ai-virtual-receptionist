@@ -302,6 +302,7 @@ export default function InboxView() {
   const [isThinking, setIsThinking] = useState(false)
   const [restMode, setRestMode] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
   const messagesRef = useRef<Message[]>([])
   messagesRef.current = messages
 
@@ -391,7 +392,10 @@ export default function InboxView() {
   }, [selectedConv])
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    // Scroll only the messages pane — scrollIntoView also scrolls the
+    // window, pushing the thread header under the sticky dashboard header.
+    const pane = messagesContainerRef.current
+    if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: 'smooth' })
   }, [messages])
 
   // REST mode: poll for new messages (other participants / escalations).
@@ -534,7 +538,7 @@ export default function InboxView() {
       ) : (
     
       <>
-      <div className={`w-full min-w-0 border-r border-border lg:block lg:w-80 xl:w-96 ${selectedConv ? 'hidden' : 'block'}`}>
+      <div className={`w-full min-w-0 flex-col border-r border-border lg:flex lg:w-80 xl:w-96 ${selectedConv ? 'hidden' : 'flex'}`}>
         <div className="p-4">
           <div className="mb-3 flex gap-2">
             <button
@@ -561,7 +565,7 @@ export default function InboxView() {
             className="w-full rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition-shadow hover:border-primary/30"
           />
         </div>
-        <div className="overflow-y-auto" style={{ height: 'calc(100vh - 130px)' }}>
+        <div className="min-h-0 flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex justify-center py-8">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -666,7 +670,7 @@ export default function InboxView() {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4 md:p-6" aria-live="polite">
+            <div ref={messagesContainerRef} className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4 md:p-6" aria-live="polite">
               {messagesLoading ? (
                 <div className="flex justify-center py-8">
                   <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
