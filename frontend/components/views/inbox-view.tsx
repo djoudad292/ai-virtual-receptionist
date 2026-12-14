@@ -714,7 +714,7 @@ export default function InboxView() {
                         msg.senderType === 'user'
                           ? 'bg-primary text-primary-foreground rounded-br-none'
                           : msg.senderType === 'agent'
-                            ? 'bg-green-600 text-white rounded-bl-none'
+                            ? 'bg-primary text-primary-fg rounded-bl-none'
                             : msg.senderType === 'system'
                               ? 'bg-muted text-muted-foreground italic text-xs mx-auto text-center !max-w-[90%] rounded-lg px-2 py-1'
                               : 'bg-secondary text-foreground rounded-bl-none'

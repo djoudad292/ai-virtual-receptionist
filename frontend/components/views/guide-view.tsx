@@ -33,7 +33,7 @@ const sections = [
     id: 'knowledge',
     icon: BookOpen,
     title: 'Knowledge Base',
-    color: 'text-purple-400 bg-purple-500/10',
+    color: 'text-violet bg-violet/10',
     steps: [
       'This is the AI\'s memory. Add documents about your products, prices, hours and policies.',
       'Each document is automatically split into chunks, embedded, and stored in a vector database.',
@@ -46,7 +46,7 @@ const sections = [
     id: 'leads',
     icon: Users,
     title: 'Leads',
-    color: 'text-orange-400 bg-orange-500/10',
+    color: 'text-orange bg-orange/10',
     steps: [
       'When a visitor shares their name, email or phone in chat, the AI saves it as a lead.',
       'Review captured contacts, edit their details, and change their status.',
@@ -57,7 +57,7 @@ const sections = [
     id: 'appointments',
     icon: CalendarClock,
     title: 'Appointments',
-    color: 'text-yellow-400 bg-yellow-500/10',
+    color: 'text-warning bg-warning/10',
     steps: [
       'Visitors can book meetings directly in chat, e.g. "book me tomorrow at 14:00".',
       'The AI parses relative dates and times and saves the appointment.',
@@ -68,7 +68,7 @@ const sections = [
     id: 'analytics',
     icon: BarChart3,
     title: 'Analytics',
-    color: 'text-cyan-400 bg-cyan-500/10',
+    color: 'text-accent bg-accent/10',
     steps: [
       'See how your receptionist is performing: total conversations, active chats, unresolved threads.',
       'Track how many conversations were handled by the AI vs by a human.',
@@ -79,7 +79,7 @@ const sections = [
     id: 'settings',
     icon: Settings,
     title: 'Settings',
-    color: 'text-fg-muted bg-slate-500/10',
+    color: 'text-fg-muted bg-surface-alt',
     steps: [
       'Departments: manage the teams the AI routes conversations to (Sales, Support, Billing...).',
       'Widget embed code: the one-line script to add the chat widget to your website.',

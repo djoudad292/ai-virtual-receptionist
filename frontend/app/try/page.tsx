@@ -62,7 +62,7 @@ export default function TryPage() {
             </div>
 
             <div className="min-w-0 lg:order-1">
-              <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              <h1 className="max-w-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-3xl font-semibold leading-tight tracking-tight text-transparent sm:text-4xl">
                 Talk to it yourself
               </h1>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-fg-secondary">

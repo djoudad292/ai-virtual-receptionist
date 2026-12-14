@@ -75,7 +75,7 @@ export default function OverviewView({ onNavigate }: { onNavigate: (tab: Tab) =>
     { label: 'Appointments', desc: 'Meetings booked by the AI', tab: 'appointments', icon: CalendarClock, color: 'bg-orange-500/10 text-orange-400' },
     { label: 'Knowledge Base', desc: 'Manage your AI training docs', tab: 'knowledge', icon: BookOpen, color: 'bg-success/10 text-success' },
     { label: 'View Analytics', desc: 'Track performance metrics', tab: 'analytics', icon: BarChart3, color: 'bg-primary/10 text-primary' },
-    { label: 'Read the Guide', desc: 'How to use every feature', tab: 'guide', icon: LifeBuoy, color: 'bg-slate-500/10 text-fg-muted' },
+    { label: 'Read the Guide', desc: 'How to use every feature', tab: 'guide', icon: LifeBuoy, color: 'bg-surface-alt text-fg-muted' },
   ]
 
   return (

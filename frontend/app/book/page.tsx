@@ -109,7 +109,7 @@ export default function BookPage() {
       <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
           <div className="min-w-0">
-            <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+            <h1 className="bg-gradient-to-r from-primary to-accent bg-clip-text text-3xl font-semibold leading-tight tracking-tight text-transparent sm:text-4xl">
               Book an appointment
             </h1>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-fg-secondary">

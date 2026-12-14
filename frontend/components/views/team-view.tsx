@@ -133,7 +133,7 @@ export default function TeamView() {
                   <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/20 text-sm font-medium text-primary">
                     {agent.user?.name?.charAt(0)?.toUpperCase() || 'A'}
                     <span
-                      className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card ${agent.isOnline ? 'bg-success' : 'bg-gray-400'}`}
+                      className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card ${agent.isOnline ? 'bg-success' : 'bg-fg-muted'}`}
                     />
                   </div>
                   <div className="min-w-0">
