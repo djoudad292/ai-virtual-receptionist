@@ -110,6 +110,12 @@ export default function TryPage() {
               className="mt-4 inline-block border border-border px-4 py-2 text-sm text-fg-secondary transition-colors hover:border-border-strong hover:text-fg"
             >
               How it works
+            </Link>{' '}
+            <Link
+              href="/book"
+              className="mt-4 inline-block border border-border px-4 py-2 text-sm text-fg-secondary transition-colors hover:border-border-strong hover:text-fg"
+            >
+              Booking page + QR code
             </Link>
           </div>
         </section>

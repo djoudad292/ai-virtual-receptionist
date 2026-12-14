@@ -183,8 +183,11 @@ export async function restSendMessage(
 }
 
 // Returns messages created after `sinceId` (or all messages if sinceId unknown).
-export async function restPollMessages(conversationId: string, sinceId?: string): Promise<any[]> {
-  const qs = sinceId ? `?since=${encodeURIComponent(sinceId)}` : ''
+export async function restPollMessages(conversationId: string, sinceId?: string, companyId?: string): Promise<any[]> {
+  const params = new URLSearchParams()
+  if (sinceId) params.set('since', sinceId)
+  if (companyId) params.set('companyId', companyId)
+  const qs = params.toString() ? `?${params.toString()}` : ''
   const data = await apiFetch(`/realtime/conversations/${conversationId}/messages${qs}`, undefined, { retries: 0 })
   return Array.isArray(data) ? data : []
 }

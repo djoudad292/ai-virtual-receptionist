@@ -509,6 +509,35 @@ export class DemoService implements OnModuleInit, OnModuleDestroy {
       };
     }
 
+    // Human takeover: a practice team member is replying from the admin
+    // inbox — the AI stays silent (urgent triage above still applies) and
+    // the visitor gets a holding reply. Human messages reach the demo
+    // widget via the realtime poll; this reply makes the pause visible.
+    const convNow = await this.store.findConversationById(sessionId);
+    if ((convNow?.metadata as any)?.agentTakeover) {
+      const holding =
+        'Thanks for your message — a member of our team is in this conversation now and will reply here shortly. (The AI receptionist has paused.)';
+      await this.store.createMessage({
+        id: crypto.randomUUID(),
+        conversationId: sessionId,
+        senderType: 'ai',
+        content: holding,
+        metadata: { sources: [] },
+      });
+      return {
+        response: holding,
+        source: 'ai',
+        confidence: 1,
+        intent: 'question',
+        department: null,
+        lead: null,
+        appointment: null,
+        actions: [],
+        retrievalMode: 'demo-rules',
+        sources: [],
+      };
+    }
+
     const intakeContext = buildIntakeContext(await this.store.findDemoIntakeBySession(sessionId));
     const prompt = intakeContext ? `${intakeContext}\n\n${question}` : question;
 

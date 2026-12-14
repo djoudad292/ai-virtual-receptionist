@@ -76,8 +76,11 @@ export class RealtimeService {
       content,
     );
 
-    // Agent messages stop here — no AI reply.
+    // Agent messages stop here — no AI reply. A human replying also takes
+    // the conversation over: mark it so the demo AI pauses instead of
+    // answering over the human.
     if (senderType !== 'user') {
+      await this.markTakeover(conversationId);
       return { userMessage, aiMessage: null, ai: null, escalated: false };
     }
 
@@ -165,9 +168,19 @@ export class RealtimeService {
     );
   }
 
+  /** Flag the conversation as human-owned (demo AI pauses on this). */
+  private async markTakeover(conversationId: string) {
+    const conv = await this.store.findConversationById(conversationId);
+    if (!conv) return;
+    await this.store.updateConversation(conversationId, {
+      metadata: { ...((conv.metadata as any) || {}), agentTakeover: true },
+    });
+  }
+
   async takeover(conversationId: string, auth: RealtimeAuth) {
     const company = await this.checkAccess(conversationId, auth);
     const agent = await this.chatService.assignAgent(conversationId, auth.id, auth.companyId || company);
+    await this.markTakeover(conversationId);
     const message = await this.chatService.sendMessage(
       conversationId,
       null,

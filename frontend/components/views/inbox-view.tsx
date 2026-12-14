@@ -481,10 +481,17 @@ export default function InboxView() {
   const handleTakeover = async () => {
     if (!selectedConv) return
     try {
-      await apiFetch(`/conversations/${selectedConv}/assign`, { method: 'PATCH' })
-      addToast('Conversation assigned to you', 'success')
+      // Realtime takeover: assigns this agent, posts the takeover system
+      // message, and flags the conversation so the demo AI pauses and the
+      // visitor widget shows human replies (polled in REST mode).
+      const res = await apiFetch(`/realtime/conversations/${selectedConv}/takeover`, { method: 'POST' })
+      if (res?.message) {
+        setMessages((prev) => (prev.some((m) => m.id === res.message.id) ? prev : [...prev, res.message]))
+      }
+      setReloadKey((k) => k + 1)
+      addToast('You took over this conversation — the AI has paused', 'success')
     } catch {
-      addToast('Failed to assign conversation', 'error')
+      addToast('Failed to take over conversation', 'error')
     }
   }
 

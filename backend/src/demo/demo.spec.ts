@@ -275,6 +275,19 @@ describe('DemoService', () => {
     expect(aiService.generateResponse).not.toHaveBeenCalled();
   });
 
+  it('pauses the AI with a holding reply after human takeover', async () => {
+    store.findConversationById.mockResolvedValue({
+      id: VALID_SESSION,
+      companyId: 'demo-try',
+      metadata: { agentTakeover: true },
+    });
+
+    const result = await demoService.ask(VALID_SESSION, 'What treatments do you offer?');
+
+    expect(result.response).toContain('member of our team is in this conversation');
+    expect(aiService.generateResponse).not.toHaveBeenCalled();
+  });
+
   it('persists assistant message as "system" when source is escalate', async () => {
     aiService.generateResponse.mockResolvedValue({
       response: 'Escalating to a human.',

@@ -36,6 +36,7 @@ import {
   reply,
 } from '@/lib/demo-conversation'
 import type { Message, Reply, Step } from '@/lib/demo-conversation'
+import { restPollMessages } from '@/lib/api'
 import { getDemoSessionId } from '@/lib/demo-session'
 import { getDemoIntake, onIntakeSaved } from '@/lib/demo-intake'
 
@@ -375,6 +376,39 @@ export function DemoChat({ className }: { className?: string }) {
     setMessages((prev) => [...prev, { role: 'reception', text, replies }])
     if (talkActiveRef.current && speechSupported) speak(text)
   }
+
+  // Human takeover feed: when a practice team member replies from the
+  // admin inbox, their messages appear here. Polls the REST realtime
+  // endpoint (serverless has no WebSockets); while takeover is active the
+  // backend demo AI pauses (agentTakeover flag) and only holding replies
+  // are generated. Company id must match backend DEMO_COMPANY_ID.
+  const lastPolledIdRef = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    let alive = true
+    const poll = async () => {
+      if (pendingRef.current) return // don't interleave with an in-flight turn
+      try {
+        const fresh = await restPollMessages(sessionIdRef.current, lastPolledIdRef.current, 'demo-try')
+        if (!alive || !fresh.length) return
+        lastPolledIdRef.current = String(fresh[fresh.length - 1].id)
+        for (const m of fresh) {
+          const type = String(m.senderType || m.sender_type || '')
+          const content = String(m.content || '')
+          if (type === 'agent' && content) appendReception(`Team: ${content}`)
+          else if (type === 'system' && /taken over/i.test(content)) appendReception(content)
+        }
+      } catch {
+        // transient poll failures are fine — next tick retries
+      }
+    }
+    void poll()
+    const timer = setInterval(poll, 4000)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Loads the practice's real free slots. Any failure is surfaced as an
   // unreachable-service message — a slot is never invented client-side.
