@@ -233,11 +233,12 @@ describe('DemoService', () => {
   });
 
   it('ask uses { mode: "receptionist" } and DEMO_COMPANY_ID', async () => {
-    await demoService.ask(VALID_SESSION, 'What are your hours?');
+    // Non-hours/price question: those are answered by deterministic guards.
+    await demoService.ask(VALID_SESSION, 'What treatments do you offer?');
 
     expect(aiService.generateResponse).toHaveBeenCalledWith(
       'demo-try',
-      'What are your hours?',
+      'What treatments do you offer?',
       [],
       VALID_SESSION,
       { mode: 'receptionist' },
@@ -245,14 +246,14 @@ describe('DemoService', () => {
   });
 
   it('persists user and assistant messages in order', async () => {
-    await demoService.ask(VALID_SESSION, 'What are your hours?');
+    await demoService.ask(VALID_SESSION, 'What treatments do you offer?');
 
     expect(store.createMessage).toHaveBeenCalledTimes(2);
     expect(store.createMessage).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
         senderType: 'user',
-        content: 'What are your hours?',
+        content: 'What treatments do you offer?',
         conversationId: VALID_SESSION,
       }),
     );
@@ -264,6 +265,14 @@ describe('DemoService', () => {
         conversationId: VALID_SESSION,
       }),
     );
+  });
+
+  it('answers hours-only questions deterministically without the AI', async () => {
+    const result = await demoService.ask(VALID_SESSION, 'What are your opening hours?');
+
+    expect(result.response).toContain('08:00–18:00');
+    expect(result.response).toContain('09:00–13:00');
+    expect(aiService.generateResponse).not.toHaveBeenCalled();
   });
 
   it('persists assistant message as "system" when source is escalate', async () => {
