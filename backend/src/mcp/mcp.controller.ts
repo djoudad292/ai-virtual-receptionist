@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, Post, Req, Res } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { McpService } from './mcp.service';
 
 /**
@@ -8,6 +8,9 @@ import { McpService } from './mcp.service';
  * are rejected like the HireMe MCP server: POST only.
  */
 @Controller('mcp')
+// Skip the strict (10/min) tracker: an MCP handshake + tool calls legitimately
+// burst past it. The 60/min default limit below still protects the endpoint.
+@SkipThrottle({ strict: true })
 @Throttle({ default: { limit: 60, ttl: 60000 } })
 export class McpController {
   constructor(private readonly mcpService: McpService) {}
