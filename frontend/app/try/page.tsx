@@ -44,13 +44,16 @@ export default function TryPage() {
       <SiteHeader />
 
       <main>
-        <section className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-          <DemoIntake />
-        </section>
-
-        <section className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+        <div className="flex flex-col">
+        {/* Chat first in the DOM (and first on mobile); lg:order restores the
+            desktop arrangement (intake on top, intro left / chat right). */}
+        <section className="order-1 mx-auto w-full max-w-5xl px-4 py-12 sm:py-16 lg:order-2">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12">
-            <div className="min-w-0">
+            <div id="demo" className="min-w-0 scroll-mt-28 lg:order-2">
+              <DemoChat />
+            </div>
+
+            <div className="min-w-0 lg:order-1">
               <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                 Talk to it yourself
               </h1>
@@ -92,12 +95,13 @@ export default function TryPage() {
                 )}
               </ul>
             </div>
-
-            <div id="demo" className="min-w-0 scroll-mt-28">
-              <DemoChat />
-            </div>
           </div>
         </section>
+
+        <section className="order-2 mx-auto w-full max-w-5xl px-4 py-12 sm:py-16 lg:order-1">
+          <DemoIntake />
+        </section>
+        </div>
 
         <section className="border-t border-border px-4 py-10">
           <div className="mx-auto max-w-5xl">

@@ -744,7 +744,7 @@ export function DemoChat({ className }: { className?: string }) {
               onClick={toggleTalk}
               aria-pressed={talkActive}
               className={cn(
-                'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors',
+                'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
                 talkActive
                   ? 'bg-primary text-primary-fg hover:bg-primary-strong'
                   : 'text-fg-muted hover:text-fg',
@@ -899,7 +899,7 @@ export function DemoChat({ className }: { className?: string }) {
                             onClick={() => void bookSlot(slot)}
                             aria-label={`${day.label} at ${slot.label}, practice time`}
                             className={cn(
-                              'border px-2 py-1 text-xs transition-colors',
+                              'inline-flex min-h-10 items-center justify-center border px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
                               booking
                                 ? 'cursor-not-allowed border-border text-fg-muted opacity-60'
                                 : 'border-border text-fg-secondary hover:border-primary hover:text-primary',
@@ -983,7 +983,7 @@ export function DemoChat({ className }: { className?: string }) {
               disabled={speaking || pending}
               aria-label={listening ? 'Stop listening' : 'Start listening'}
               className={cn(
-                'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg transition-colors',
+                'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
                 speaking || pending
                   ? 'cursor-not-allowed opacity-40'
                   : listening

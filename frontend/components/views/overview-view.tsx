@@ -42,7 +42,10 @@ export default function OverviewView({ onNavigate }: { onNavigate: (tab: Tab) =>
         .then((data) => setSummary(data))
         .catch(() => {})
       apiFetch('/knowledge-base')
-        .then((data) => setDocCount((Array.isArray(data) ? data : data.documents || []).length))
+        // The endpoint returns paginated { items, total, page, perPage } (see
+        // paginate() in lib/api) — never a `documents` array, so reading
+        // data.documents always yielded 0 and the step stayed unchecked.
+        .then((data) => setDocCount(paginate(data).total))
         .catch(() => {})
         .finally(() => setLoading(false))
     }

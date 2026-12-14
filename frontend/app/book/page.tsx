@@ -37,6 +37,7 @@ export default function BookPage() {
   const [error, setError] = useState('')
   const [booked, setBooked] = useState<DemoBookedAppointment | null>(null)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
+  const [showAllDays, setShowAllDays] = useState(false)
   const bookingUrl = typeof window !== 'undefined' ? `${window.location.origin}/book` : '/book'
 
   const load = useCallback(async () => {
@@ -164,7 +165,7 @@ export default function BookPage() {
                 )}
                 {availState === 'ready' && availability && (
                   <div className="mt-3 space-y-5">
-                    {availability.days.map((day) => (
+                    {(showAllDays ? availability.days : availability.days.slice(0, 2)).map((day) => (
                       <div key={day.date}>
                         <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{day.label}</p>
                         {day.slots.length === 0 ? (
@@ -180,7 +181,7 @@ export default function BookPage() {
                                   aria-pressed={isPicked}
                                   onClick={() => setPicked({ ...slot, dayLabel: day.label })}
                                   className={cn(
-                                    'rounded-lg border px-3 py-1.5 text-sm transition-colors',
+                                    'inline-flex min-h-10 items-center justify-center rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 ring-primary/50',
                                     isPicked
                                       ? 'border-primary bg-primary font-medium text-primary-fg'
                                       : 'border-border text-fg hover:border-primary hover:text-primary',
@@ -194,6 +195,16 @@ export default function BookPage() {
                         )}
                       </div>
                     ))}
+                    {availability.days.length > 2 && (
+                      <button
+                        type="button"
+                        aria-expanded={showAllDays}
+                        onClick={() => setShowAllDays((v) => !v)}
+                        className="min-h-10 rounded-lg border border-border px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 ring-primary/50"
+                      >
+                        {showAllDays ? 'Show fewer days' : 'Show more days'}
+                      </button>
+                    )}
                     <p className="text-xs text-fg-muted">
                       Times are at the practice ({availability.timezone}).
                     </p>
