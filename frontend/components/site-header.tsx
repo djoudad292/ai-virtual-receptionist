@@ -12,7 +12,10 @@ export function SiteHeader({ withSectionLinks = false }: { withSectionLinks?: bo
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:gap-4">
-        <span className="whitespace-nowrap text-sm font-semibold tracking-tight">Receptionist</span>
+        <span className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight">
+          <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
+          Receptionist
+        </span>
         <nav className="flex items-center gap-2 text-sm sm:gap-4">
           {withSectionLinks && (
             <>
